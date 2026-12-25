@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="charter">
+  <title>警察人員甄選 AI 多關卡決策與反事實模擬｜2027 銘傳大學 70 周年校慶</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Charter) */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      /* Ink */
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      /* Rules */
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      /* Accents */
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+      --error-container: #f7e6e6;
+      --secondary-container: #e2ede8;
+      --tertiary-container: #f5ecdc;
+
+      /* Derived Charter mixes */
+      --navy-muted: color-mix(in srgb, var(--on-primary) 78%, var(--primary));
+      --navy-brass: color-mix(in srgb, var(--outline) 78%, var(--on-primary));
+      --navy-panel: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+
+      /* Data series */
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-5: #9b2c2c;
+      --data-context: #c2bba9;
+
+      /* Fonts */
+      --font-headline: 'Noto Serif TC', 'Libre Caslon Text', serif;
+      --font-body: 'Noto Sans TC', 'Inter', sans-serif;
+      --font-label: 'Noto Sans TC', 'JetBrains Mono', monospace;
+      --font-mono: 'JetBrains Mono', 'Noto Sans TC', monospace;
+
+      /* Shape (Charter squared corners) */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Style effects */
+      --brass-rule: 2px solid var(--outline);
+      --brass-rule-heavy: 3px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+      --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--primary);
+
+      /* Shared semantic & focus */
+      --positive: #2d5a4a;
+      --warning: #8a6a35;
+      --focus: #14213d;
+
+      /* Type scale (Narrative, adjusted for Traditional Chinese legibility) */
+      --display-size: clamp(1.85rem, 1.35rem + 2vw, 2.85rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+      --subhead-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Title Band (Charter Treatment #1 & #2) */
+    .title-band {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-bottom: var(--brass-rule-heavy);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+    }
+    .title-band-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .inst-kicker {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--navy-brass);
+      letter-spacing: 0.04em;
+      margin-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline);
+    }
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--on-primary);
+      margin: 0;
+    }
+    .series-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border: 1px solid var(--navy-brass);
+      color: var(--navy-brass);
+      background-color: var(--navy-panel);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .title-band .lede {
+      color: var(--navy-muted);
+      max-width: 72ch;
+      margin: var(--space-md) 0 var(--space-lg);
+      font-size: 1.03rem;
+      line-height: 1.7;
+    }
+
+    /* Anchor Nav inside Title Band */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.45rem 0.75rem;
+      min-height: 44px;
+      border: 1px solid color-mix(in srgb, var(--outline) 45%, transparent);
+      border-radius: var(--rounded);
+      color: var(--on-primary);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background-color: var(--navy-panel);
+      border-color: var(--navy-brass);
+    }
+    .toc-num {
+      font-family: var(--font-mono);
+      color: var(--navy-brass);
+      font-size: 0.76rem;
+    }
+
+    /* Main Container */
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* KPI Strip (Charter Treatment #3 & #4) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-left: var(--hairline);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.35rem);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .figure-delta {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+    .figure-delta.positive { color: var(--secondary); }
+    .figure-delta.danger { color: var(--error); }
+
+    /* Section Head (Charter Treatment #5) */
+    .report-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+    }
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-lead {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-sm) 0 0;
+    }
+
+    /* Asymmetric Editorial Grid */
+    .editorial-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .editorial-split-reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Leaf Panel & Callouts */
+    .leaf-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-left: var(--hairline);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .cream-callout {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+    }
+    .cream-callout h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+    .cream-callout p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--on-surface);
+    }
+
+    /* Chart containers */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      height: 340px;
+    }
+    .chart-box-tall {
+      position: relative;
+      width: 100%;
+      min-height: 380px;
+      height: 410px;
+    }
+
+    /* Tables (Charter style: no vertical lines, cream header band, hairline rows) */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.charter-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    table.charter-table thead th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.7rem 0.75rem;
+      border-bottom: var(--brass-rule);
+      white-space: nowrap;
+    }
+    table.charter-table thead th.num,
+    table.charter-table tbody td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    table.charter-table tbody td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+    table.charter-table tbody tr:hover {
+      background-color: var(--primary-container);
+    }
+    table.charter-table tr.row-highlight {
+      background-color: var(--tertiary-container);
+    }
+    table.charter-table tr.row-danger {
+      background-color: var(--error-container);
+    }
+
+    /* Buttons & Tags */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--navy-panel);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+    }
+    .btn-secondary.active,
+    .btn-filter.active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .stamp-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--outline);
+      color: var(--tertiary);
+      background-color: var(--surface-container-low);
+      white-space: nowrap;
+    }
+    .stamp-tag.pass {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background-color: var(--secondary-container);
+    }
+    .stamp-tag.priority {
+      border-color: var(--primary);
+      color: var(--on-primary);
+      background-color: var(--primary);
+    }
+    .stamp-tag.fail {
+      border-color: var(--error);
+      color: var(--error);
+      background-color: var(--error-container);
+    }
+
+    /* Persona Cards (K-Means 4 Groups) */
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .persona-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-left: var(--hairline);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .persona-card:hover {
+      background-color: var(--surface-container);
+    }
+    .persona-card.selected {
+      background-color: var(--primary-container);
+      border-top: 3px solid var(--primary);
+    }
+    .persona-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .persona-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .persona-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+    }
+    .pm-item small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .pm-item strong {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Counterfactual Quadrant Summary */
+    .cf-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .cf-cell {
+      padding: var(--space-md);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+    }
+    .cf-cell.cf-fp {
+      border-top: 3px solid var(--error);
+      background-color: var(--error-container);
+    }
+    .cf-cell.cf-fn {
+      border-top: 3px solid var(--secondary);
+      background-color: var(--secondary-container);
+    }
+    .cf-cell.cf-tp {
+      border-top: 3px solid var(--primary);
+    }
+    .cf-cell.cf-tn {
+      border-top: 3px solid var(--outline-variant);
+      background-color: var(--surface-container);
+    }
+    .cf-num {
+      font-family: var(--font-headline);
+      font-size: 1.75rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      margin: var(--space-xs) 0;
+    }
+
+    /* Interactive Policy Simulator */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .slider-head label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 78px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+    input[type="number"],
+    input[type="text"],
+    select {
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: 0.45rem 0.6rem;
+      min-height: 44px;
+      font-size: 0.9rem;
+    }
+    select {
+      padding-right: 1.75rem;
+    }
+    input[type="number"] {
+      font-family: var(--font-mono);
+      text-align: right;
+    }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--hairline);
+    }
+    .toggle-row label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .toggle-check {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .sim-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .sim-kpi-tile {
+      background-color: var(--surface-container);
+      border-top: var(--brass-rule);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .sim-kpi-tile small {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .sim-kpi-tile strong {
+      display: block;
+      font-family: var(--font-headline);
+      font-size: 1.55rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin-top: 0.15rem;
+    }
+    .sim-kpi-tile span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--tertiary);
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    /* Filter toolbar inside candidate roster */
+    .roster-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .field-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .field-col label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    /* Recommendations List */
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .rec-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-left: var(--hairline);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg);
+      border-radius: var(--rounded-lg);
+    }
+    .rec-index {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .rec-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.08rem;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .rec-card p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Footer / References */
+    .site-footer {
+      border-top: var(--brass-rule-heavy);
+      background-color: var(--surface-container);
+      padding: var(--space-2xl) var(--space-lg);
+      color: var(--on-surface);
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .footer-inner h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin: 0 0 var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+    .ref-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+    .ref-list li {
+      margin-bottom: var(--space-sm);
+    }
+    .status-toast {
+      margin-top: var(--space-sm);
+      font-size: 0.82rem;
+      color: var(--secondary);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    /* Reveal animation */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .editorial-split,
+      .editorial-split-reverse,
+      .sim-layout,
+      .footer-inner {
+        grid-template-columns: 1fr;
+      }
+      .sim-kpi-row {
+        grid-template-columns: 1fr;
+      }
+      .roster-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .cf-matrix { grid-template-columns: 1fr; }
+      .title-band { padding: var(--space-xl) var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-item { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="title-band">
+    <div class="title-band-inner">
+      <div class="inst-kicker">
+        <span>2027 銘傳大學 70 周年校慶｜公共事務與行政管理學系</span>
+        <span>・</span>
+        <span>實證樣本 N = 150 筆模擬應考資料</span>
+      </div>
+      <div class="title-row">
+        <h1>警察人員甄選 AI 多關卡決策與反事實模擬</h1>
+        <span class="series-badge">黃富源系列規劃</span>
+      </div>
+      <p class="lede">
+        警察業務兼具高度危險性、急迫性、角色衝突性與誘惑性，單憑紙筆測驗難以識別隱性適任風險。本專題以 150 位模擬應考人之多維度評量資料進行機器學習建模與四項反事實政策模擬，量化呈現「純筆試」對組織廉潔與執勤安全的潛在衝擊，並提供即時可調的多關卡決策模擬工作台。
+      </p>
+      <nav class="toc-strip" aria-label="專題章節導覽">
+        <a class="toc-link" href="#sec-ml"><span class="toc-num">01</span>機器學習預測與特徵</a>
+        <a class="toc-link" href="#sec-redline"><span class="toc-num">02</span>52 位紅線淘汰拆解</a>
+        <a class="toc-link" href="#sec-counterfactual"><span class="toc-num">03</span>純筆試反事實模擬</a>
+        <a class="toc-link" href="#sec-kmeans"><span class="toc-num">04</span>K-Means 四大畫像</a>
+        <a class="toc-link" href="#sec-simulator"><span class="toc-num">05</span>敏感度與互動模擬器</a>
+        <a class="toc-link" href="#sec-policy"><span class="toc-num">06</span>考選制度興革建議</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- Key Statement Figures -->
+    <section aria-label="核心實證指標摘要">
+      <div class="kpi-grid">
+        <article class="figure-card">
+          <div class="figure-label">最佳 AI 預測模型（梯度提升樹）</div>
+          <div class="figure-value">92.0%</div>
+          <div class="figure-delta positive">ROC-AUC 達 0.991，精準區辨適任與風險者</div>
+        </article>
+        <article class="figure-card">
+          <div class="figure-label">純筆試前 96 名之誤錄取率</div>
+          <div class="figure-value">43.8%</div>
+          <div class="figure-delta danger">誤納 42 名不適任者，同時錯殺 42 名適任人才</div>
+        </article>
+        <article class="figure-card">
+          <div class="figure-label">多關卡關鍵紅線攔截人數</div>
+          <div class="figure-value">52 人</div>
+          <div class="figure-delta">體適能不及格 18 人（全為一般生）、抗壓不足 14 人</div>
+        </article>
+        <article class="figure-card">
+          <div class="figure-label">三明治補救後總錄取率</div>
+          <div class="figure-value">71.3%</div>
+          <div class="figure-delta positive">一般生錄取率由 25.0% 躍升至 43.3%（共 107 人）</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 01: Machine Learning & Feature Importance -->
+    <section id="sec-ml" class="report-section reveal-item">
+      <div class="section-head">
+        <span class="section-kicker">SECTION 01 // MACHINE LEARNING &amp; FEATURE IMPORTANCE</span>
+        <h2>梯度提升樹準確率達 92.0%：抗壓性、體適能與風險因子主導適任判定</h2>
+        <p class="section-lead">
+          針對 150 位應考人建構多組監督式學習模型以預測「最終適任錄取標籤」。結果顯示，整合非線性門檻交互作用的樹狀集成模型表現最為卓越，並揭露傳統筆試成績幾乎不具區辨力。
+        </p>
+      </div>
+
+      <div class="editorial-split">
+        <div class="leaf-panel">
+          <div class="panel-header">
+            <h3 class="panel-title" id="ml-chart-title">關鍵特徵重要性排序（梯度提升樹權重貢獻）</h3>
+            <div class="btn-row" role="group" aria-label="切換機器學習視覺圖表">
+              <button type="button" class="btn btn-secondary btn-filter active" id="btn-ml-feat" onclick="switchMlChart('features')">特徵重要性</button>
+              <button type="button" class="btn btn-secondary btn-filter" id="btn-ml-perf" onclick="switchMlChart('models')">模型效能比較</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="mlChart"></canvas>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <div class="leaf-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">四類分類模型實證績效總覽</h3>
+            </div>
+            <div class="table-scroll">
+              <table class="charter-table">
+                <thead>
+                  <tr>
+                    <th>演算法模型</th>
+                    <th class="num">準確率</th>
+                    <th class="num">ROC-AUC</th>
+                    <th>決策結構特性</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-highlight">
+                    <td><strong>梯度提升樹 (GBDT)</strong></td>
+                    <td class="num"><strong>92.0%</strong></td>
+                    <td class="num"><strong>0.991</strong></td>
+                    <td>精準捕捉複合紅線與極端風險</td>
+                  </tr>
+                  <tr>
+                    <td>隨機森林 (Random Forest)</td>
+                    <td class="num">89.3%</td>
+                    <td class="num">0.968</td>
+                    <td>穩定捕捉體適能與抗壓主效應</td>
+                  </tr>
+                  <tr>
+                    <td>決策樹 (Decision Tree)</td>
+                    <td class="num">86.7%</td>
+                    <td class="num">0.892</td>
+                    <td>可解釋性高，對應門檻規則清晰</td>
+                  </tr>
+                  <tr>
+                    <td>邏輯斯迴歸 (Logistic)</td>
+                    <td class="num">84.0%</td>
+                    <td class="num">0.912</td>
+                    <td>線性加權易低估單科破口效應</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cream-callout">
+            <h3>關鍵實證洞察：非線性「一票否決」效應</h3>
+            <p>
+              在梯度提升樹模型中，<strong>抗壓性與挫折容忍</strong>、<strong>體適能測驗</strong>、<strong>品德與背景調查</strong>、<strong>反社會與貪瀆風險</strong>以及<strong>道德廉潔 (MQ) / 情緒商數 (EQ)</strong> 構成前段核心解釋力；相較之下，傳統<strong>筆試成績</strong>僅佔極低權重，印證「高學科分數無法彌補心理韌性或品德操守缺陷」。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 02: 52 Red-line Eliminations -->
+    <section id="sec-redline" class="report-section reveal-item">
+      <div class="section-head">
+        <span class="section-kicker">SECTION 02 // CRITICAL RED-LINE BREAKDOWN</span>
+        <h2>52 位關鍵門檻淘汰者紅線拆解：一般生集中折損於體適能與高風險因子</h2>
+        <p class="section-lead">
+          150 位模擬應考人中有 54 位未獲錄取，其中 <strong>52 位</strong>因觸及關鍵心理、體能或品德紅線而遭淘汰（另有 2 位因多項偏弱致總分未達標）。點選下方任一紅線條件，即可即時檢視該批淘汰人員的原始分數與結構特徵。
+        </p>
+      </div>
+
+      <div class="editorial-split-reverse">
+        <div class="leaf-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">關鍵紅線觸發人次分佈（52 位淘汰者，可複選重疊）</h3>
+          </div>
+          <div class="chart-box">
+            <canvas id="redlineChart"></canvas>
+          </div>
+          <div class="cream-callout" style="margin-top: var(--space-md);">
+            <h3>單一管道顯著落差</h3>
+            <p>
+              體適能不及格（&lt; 60 分）共 <strong>18 人</strong>，<strong>100% 皆為一般生警察特考考生</strong>；養成體系（警大/警專）因入學與在學長期體技訓練，體能零人觸及紅線，主要零星淘汰源於少數個案之品德異常（3 人）、抗壓不足（3 人）與風險或情緒異常。
+            </p>
+          </div>
+        </div>
+
+        <div class="leaf-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">紅線淘汰名單即時檢索</h3>
+            <span class="stamp-tag fail" id="redline-count-badge">顯示：全部 52 人</span>
+          </div>
+          <div class="btn-row" style="margin-bottom: var(--space-md);" role="group" aria-label="篩選紅線條件">
+            <button type="button" class="btn btn-secondary btn-filter active" onclick="filterRedline('all', this)">全部紅線 (52)</button>
+            <button type="button" class="btn btn-secondary btn-filter" onclick="filterRedline('fit', this)">體適能 &lt; 60 (18)</button>
+            <button type="button" class="btn btn-secondary btn-filter" onclick="filterRedline('res', this)">抗壓 &lt; 55 (14)</button>
+            <button type="button" class="btn btn-secondary btn-filter" onclick="filterRedline('risk', this)">反社會/貪瀆 (12)</button>
+            <button type="button" class="btn btn-secondary btn-filter" onclick="filterRedline('eq', this)">EQ &lt; 55 (9)</button>
+            <button type="button" class="btn btn-secondary btn-filter" onclick="filterRedline('bg', this)">品德異常 (8)</button>
+            <button type="button" class="btn btn-secondary btn-filter" onclick="filterRedline('mq', this)">MQ &lt; 55 (5)</button>
+          </div>
+          <div class="table-scroll" style="max-height: 360px; overflow-y: auto;">
+            <table class="charter-table">
+              <thead>
+                <tr>
+                  <th>編號</th>
+                  <th>報考管道</th>
+                  <th class="num">筆試</th>
+                  <th class="num">體適能</th>
+                  <th class="num">抗壓</th>
+                  <th class="num">EQ / MQ</th>
+                  <th>觸發紅線</th>
+                </tr>
+              </thead>
+              <tbody id="redline-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 03: Counterfactual Simulation -->
+    <section id="sec-counterfactual" class="report-section reveal-item">
+      <div class="section-head">
+        <span class="section-kicker">SECTION 03 // COUNTERFACTUAL POLICY SIMULATION</span>
+        <h2>政策反事實模擬：純筆試錄取前 96 名（74 分錄取線）將誤錄取 43.8% 不適任者</h2>
+        <p class="section-lead">
+          若我國警察考選維持單一紙筆測驗，以相同錄取名額 96 人推算（錄取線 74 分），將產生嚴重的「雙重錯置」：不僅把 42 位高風險或體能不勝任者送入第一線執法，更錯殺 42 位兼具高度熱忱與心理韌性的優秀人才。
+        </p>
+      </div>
+
+      <div class="editorial-split">
+        <div class="leaf-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">150 位應考人「筆試成績 × 綜合適任評分」反事實象限圖</h3>
+            <span class="stamp-tag">垂直虛線：純筆試 74 分錄取線</span>
+          </div>
+          <div class="chart-box-tall">
+            <canvas id="cfScatterChart"></canvas>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <div class="cf-matrix">
+            <div class="cf-cell cf-tp">
+              <span class="stamp-tag pass">雙重確認錄取</span>
+              <div class="cf-num">54 人 <small style="font-size:0.85rem;">(56.3%)</small></div>
+              <p style="margin:0; font-size:0.85rem; color:var(--on-surface-variant);">筆試達 74 分以上，且順利通過所有心理、品德與體能門檻。</p>
+            </div>
+            <div class="cf-cell cf-fp">
+              <span class="stamp-tag fail">純筆試誤錄取 (False Positive)</span>
+              <div class="cf-num" style="color:var(--error);">42 人 <small style="font-size:0.85rem;">(43.8%)</small></div>
+              <p style="margin:0; font-size:0.85rem; color:var(--on-surface);">含 <strong>9 名反社會/貪瀆高風險</strong>、<strong>5 名品德異常</strong>及 <strong>14 名體適能不及格</strong>。</p>
+            </div>
+            <div class="cf-cell cf-fn">
+              <span class="stamp-tag pass">純筆試錯殺遺珠 (False Negative)</span>
+              <div class="cf-num" style="color:var(--secondary);">42 人 <small style="font-size:0.85rem;">(佔適任者 43.8%)</small></div>
+              <p style="margin:0; font-size:0.85rem; color:var(--on-surface);">含 <strong>16 名「優先錄取（高度適任）」</strong>，如 POL-070（筆試 62、適任 77.8）。</p>
+            </div>
+            <div class="cf-cell cf-tn">
+              <span class="stamp-tag">雙重淘汰一致</span>
+              <div class="cf-num">12 人 <small style="font-size:0.85rem;">(8.0%)</small></div>
+              <p style="margin:0; font-size:0.85rem; color:var(--on-surface-variant);">筆試未達 74 分且於多關卡中亦遭淘汰，兩制度判定一致。</p>
+            </div>
+          </div>
+
+          <div class="leaf-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">反事實錯置個案對照檢視</h3>
+              <div class="btn-row" role="group" aria-label="切換誤錄取與遺珠名單">
+                <button type="button" class="btn btn-secondary btn-filter active" id="btn-cf-fp" onclick="switchCfList('fp')">誤錄取警訊 (42)</button>
+                <button type="button" class="btn btn-secondary btn-filter" id="btn-cf-fn" onclick="switchCfList('fn')">錯殺遺珠 (42)</button>
+              </div>
+            </div>
+            <div class="table-scroll" style="max-height: 230px; overflow-y: auto;">
+              <table class="charter-table">
+                <thead>
+                  <tr>
+                    <th>編號</th>
+                    <th>管道</th>
+                    <th class="num">筆試</th>
+                    <th class="num">適任分</th>
+                    <th>關鍵特徵註記</th>
+                  </tr>
+                </thead>
+                <tbody id="cf-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 04: K-Means 4 Personas -->
+    <section id="sec-kmeans" class="report-section reveal-item">
+      <div class="section-head">
+        <span class="section-kicker">SECTION 04 // K-MEANS CANDIDATE ARCHETYPES</span>
+        <h2>K-Means 四大應考人畫像：揭開「高筆試偏弱型」與隱性風險族群結構</h2>
+        <p class="section-lead">
+          透過非監督式 K-Means 集群分析（k = 4），150 位應考人清晰收斂為四大典型畫像。點選任一張畫像卡片，可於右側雷達／長條對比圖中鎖定該族群之能力輪廓。
+        </p>
+      </div>
+
+      <div class="persona-grid" id="persona-cards">
+        <button type="button" class="persona-card selected" data-cluster="1" onclick="selectCluster(1)">
+          <div class="persona-top">
+            <span class="stamp-tag pass">群 1｜全能適任型</span>
+            <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--on-surface-variant);">N = 94 (62.7%)</span>
+          </div>
+          <h3 class="persona-title">均衡型優質警政人才</h3>
+          <div class="persona-metrics">
+            <div class="pm-item"><small>多關卡錄取率</small><strong style="color:var(--secondary);">90%</strong></div>
+            <div class="pm-item"><small>平均綜合適任分</small><strong>75.9</strong></div>
+          </div>
+          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">
+            抗壓、EQ、MQ、體適能與情境實作全面達標，警大/警專養成生為絕對主力；少數未錄取者僅因個別背景或情緒微幅波動。
+          </p>
+        </button>
+
+        <button type="button" class="persona-card" data-cluster="0" onclick="selectCluster(0)">
+          <div class="persona-top">
+            <span class="stamp-tag">群 0｜高筆試偏弱型</span>
+            <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--on-surface-variant);">N = 37 (24.7%)</span>
+          </div>
+          <h3 class="persona-title">學科強勢、體能或心理單科破口</h3>
+          <div class="persona-metrics">
+            <div class="pm-item"><small>多關卡錄取率</small><strong style="color:var(--tertiary);">30%</strong></div>
+            <div class="pm-item"><small>平均筆試成績</small><strong>81.4</strong></div>
+          </div>
+          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">
+            筆試均分居四群之冠（81.4 分），卻頻繁折損於體適能或抗壓門檻。純筆試制度將大量誤錄取此群，而三明治補救則能有效挽救其中可造之才。
+          </p>
+        </button>
+
+        <button type="button" class="persona-card" data-cluster="3" onclick="selectCluster(3)">
+          <div class="persona-top">
+            <span class="stamp-tag fail">群 3｜反社會/貪瀆型</span>
+            <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--on-surface-variant);">N = 11 (7.3%)</span>
+          </div>
+          <h3 class="persona-title">重大執法風紀與廉潔風險群</h3>
+          <div class="persona-metrics">
+            <div class="pm-item"><small>多關卡錄取率</small><strong style="color:var(--error);">0%</strong></div>
+            <div class="pm-item"><small>高風險標記</small><strong>100% 觸發</strong></div>
+          </div>
+          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">
+            部分人員筆試高達 85–89 分且具團隊包裝能力，但心理投射與測謊／風險篩檢偵測出反社會或貪瀆傾向，多關卡機制全數攔截。
+          </p>
+        </button>
+
+        <button type="button" class="persona-card" data-cluster="2" onclick="selectCluster(2)">
+          <div class="persona-top">
+            <span class="stamp-tag fail">群 2｜品德異常型</span>
+            <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--on-surface-variant);">N = 8 (5.3%)</span>
+          </div>
+          <h3 class="persona-title">素行與背景查核未通過群</h3>
+          <div class="persona-metrics">
+            <div class="pm-item"><small>多關卡錄取率</small><strong style="color:var(--error);">0%</strong></div>
+            <div class="pm-item"><small>背景調查</small><strong>100% 異常</strong></div>
+          </div>
+          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">
+            品德與身家背景查核（犯罪紀錄、債務或不良素行）呈現異常，即使學業或體能表現尚可，仍依法予以零容忍汰除。
+          </p>
+        </button>
+      </div>
+
+      <div class="leaf-panel">
+        <div class="panel-header">
+          <h3 class="panel-title" id="cluster-chart-title">四大畫像多維能力常模對照（已選取：群 1 全能適任型）</h3>
+          <span class="stamp-tag" id="cluster-detail-tag">94 人・錄取率 90%</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="clusterChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 05: Sensitivity Comparison & Interactive Simulator -->
+    <section id="sec-simulator" class="report-section reveal-item">
+      <div class="section-head">
+        <span class="section-kicker">SECTION 05 // SENSITIVITY BENCHMARKS &amp; INTERACTIVE POLICY SIMULATOR</span>
+        <h2>制度參數敏感度模擬與互動式多關卡決策工作台</h2>
+        <p class="section-lead">
+          比較「現行基準」、「情境 A：加嚴心理體能門檻」與「情境 B：一般生導入三明治訓練補救」三種制度方案；並可直接調整下方門檻滑桿與補救參數，對 150 位應考人執行即時反事實重算（設定會自動保存）。
+        </p>
+      </div>
+
+      <!-- Three-way Benchmark Table & Chart -->
+      <div class="editorial-split">
+        <div class="leaf-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">三大制度方案敏感度基準對照</h3>
+          </div>
+          <div class="table-scroll">
+            <table class="charter-table">
+              <thead>
+                <tr>
+                  <th>制度模擬情境</th>
+                  <th class="num">總錄取人數</th>
+                  <th class="num">總錄取率</th>
+                  <th class="num">一般生錄取率</th>
+                  <th class="num">錄取者適任均分</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>現行基準</strong><br><small style="color:var(--on-surface-variant);">體能≥60 / 抗壓≥55 / EQ≥55</small></td>
+                  <td class="num">96 人</td>
+                  <td class="num">64.0%</td>
+                  <td class="num">25.0%</td>
+                  <td class="num">74.82</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>情境 A｜加嚴心理體能門檻</strong><br><small style="color:var(--on-surface-variant);">體能≥65 / 抗壓≥60 / EQ≥60</small></td>
+                  <td class="num"><strong>81 人</strong></td>
+                  <td class="num"><strong>54.0%</strong></td>
+                  <td class="num">20.0%</td>
+                  <td class="num"><strong>75.47</strong></td>
+                </tr>
+                <tr style="background-color: var(--secondary-container);">
+                  <td><strong>情境 B｜一般生三明治訓練補救</strong><br><small style="color:var(--on-surface-variant);">一般生 體能+10 / 抗壓+8 / EQ+5</small></td>
+                  <td class="num"><strong>107 人</strong></td>
+                  <td class="num"><strong>71.3%</strong></td>
+                  <td class="num"><strong>43.3%</strong></td>
+                  <td class="num">74.26</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="leaf-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">現行基準 vs 情境 A vs 情境 B 錄取結構比較</h3>
+          </div>
+          <div class="chart-box" style="min-height: 260px; height: 270px;">
+            <canvas id="scenarioBenchChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Live Policy Simulator -->
+      <div class="leaf-panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">互動式多關卡篩選與政策模擬器（150 筆實證資料即時演算）</h3>
+            <div class="status-toast" id="sim-persist-status" aria-live="polite"></div>
+          </div>
+          <div class="btn-row" role="group" aria-label="快速套用制度情境">
+            <button type="button" class="btn btn-secondary" onclick="applyPreset('baseline')">現行基準</button>
+            <button type="button" class="btn btn-secondary" onclick="applyPreset('scenarioA')">情境 A：加嚴門檻</button>
+            <button type="button" class="btn btn-secondary" onclick="applyPreset('scenarioB')">情境 B：三明治補救</button>
+            <button type="button" class="btn btn-primary" onclick="exportSimulationCsv()">
+              <i data-lucide="download" aria-hidden="true" style="width:16px;height:16px;"></i>
+              匯出模擬 CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="sim-layout">
+          <!-- Controls Column -->
+          <div class="control-group">
+            <div class="cream-callout">
+              <h3>第一類：多關卡淘汰紅線設定</h3>
+              <p>調整以下各項心理、體能與適任門檻，任何一項未達標即於多關卡中剔除。</p>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="num-fit">體適能測驗最低門檻 (0–100)</label>
+              </div>
+              <div class="slider-pair">
+                <input type="range" id="range-fit" min="40" max="85" step="1" value="60" oninput="syncSliderToNum('fit', this.value)">
+                <input type="number" id="num-fit" min="40" max="85" step="1" value="60" oninput="syncNumToSlider('fit', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="num-res">抗壓性與挫折容忍最低門檻 (0–100)</label>
+              </div>
+              <div class="slider-pair">
+                <input type="range" id="range-res" min="40" max="80" step="1" value="55" oninput="syncSliderToNum('res', this.value)">
+                <input type="number" id="num-res" min="40" max="80" step="1" value="55" oninput="syncNumToSlider('res', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="num-eq">情緒商數 (EQ) 最低門檻 (0–100)</label>
+              </div>
+              <div class="slider-pair">
+                <input type="range" id="range-eq" min="40" max="80" step="1" value="55" oninput="syncSliderToNum('eq', this.value)">
+                <input type="number" id="num-eq" min="40" max="80" step="1" value="55" oninput="syncNumToSlider('eq', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="num-mq">道德廉潔 (MQ) 最低門檻 (0–100)</label>
+              </div>
+              <div class="slider-pair">
+                <input type="range" id="range-mq" min="40" max="80" step="1" value="55" oninput="syncSliderToNum('mq', this.value)">
+                <input type="number" id="num-mq" min="40" max="80" step="1" value="55" oninput="syncNumToSlider('mq', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="num-score">綜合適任評分總分門檻 (0–100)</label>
+              </div>
+              <div class="slider-pair">
+                <input type="range" id="range-score" min="55" max="80" step="1" value="65" oninput="syncSliderToNum('score', this.value)">
+                <input type="number" id="num-score" min="55" max="80" step="1" value="65" oninput="syncNumToSlider('score', this.value)">
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <label for="chk-bg">品德與背景調查異常零容忍（異常者直接淘汰）</label>
+              <input type="checkbox" id="chk-bg" class="toggle-check" checked onchange="recomputeSimulation()">
+            </div>
+            <div class="toggle-row">
+              <label for="chk-risk">反社會與貪瀆高風險零容忍（高風險者直接淘汰）</label>
+              <input type="checkbox" id="chk-risk" class="toggle-check" checked onchange="recomputeSimulation()">
+            </div>
+
+            <div class="cream-callout" style="margin-top: var(--space-sm);">
+              <h3>第二類：一般生「三明治訓練」補救增益</h3>
+              <p>模擬對一般生特考錄取者實施 9 個月養成與師徒制實務訓後之能力提升。</p>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="num-bfit">一般生體適能訓練增益 (+0 至 +20)</label>
+              </div>
+              <div class="slider-pair">
+                <input type="range" id="range-bfit" min="0" max="20" step="1" value="0" oninput="syncSliderToNum('bfit', this.value)">
+                <input type="number" id="num-bfit" min="0" max="20" step="1" value="0" oninput="syncNumToSlider('bfit', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="num-bres">一般生抗壓心理韌性增益 (+0 至 +15)</label>
+              </div>
+              <div class="slider-pair">
+                <input type="range" id="range-bres" min="0" max="15" step="1" value="0" oninput="syncSliderToNum('bres', this.value)">
+                <input type="number" id="num-bres" min="0" max="15" step="1" value="0" oninput="syncNumToSlider('bres', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-field" style="border-bottom: none;">
+              <div class="slider-head">
+                <label for="num-beq">一般生情緒管理 (EQ) 增益 (+0 至 +15)</label>
+              </div>
+              <div class="slider-pair">
+                <input type="range" id="range-beq" min="0" max="15" step="1" value="0" oninput="syncSliderToNum('beq', this.value)">
+                <input type="number" id="num-beq" min="0" max="15" step="1" value="0" oninput="syncNumToSlider('beq', this.value)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Outputs Column -->
+          <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+            <div class="sim-kpi-row">
+              <div class="sim-kpi-tile">
+                <small>本次模擬總錄取人數 / 率</small>
+                <strong id="sim-total-admit">96 人 (64.0%)</strong>
+                <span id="sim-total-delta">較現行基準 +0 人</span>
+              </div>
+              <div class="sim-kpi-tile">
+                <small>一般生特考錄取率</small>
+                <strong id="sim-gen-rate">25.0% (15/60)</strong>
+                <span id="sim-acad-rate">警大/警專：90.0% (81/90)</span>
+              </div>
+              <div class="sim-kpi-tile">
+                <small>錄取者平均綜合適任評分</small>
+                <strong id="sim-avg-score">74.82 分</strong>
+                <span id="sim-risk-blocked">已攔截純筆試誤錄取：42 人</span>
+              </div>
+            </div>
+
+            <div class="leaf-panel" style="padding: var(--space-md);">
+              <div class="panel-header" style="margin-bottom: var(--space-sm);">
+                <h4 class="panel-title" style="font-size:1rem;">雙軌管道錄取 vs 淘汰人數即時分佈</h4>
+                <span class="stamp-tag" id="sim-leak-badge">高風險／品德異常誤納：0 人</span>
+              </div>
+              <div class="chart-box" style="min-height: 220px; height: 230px;">
+                <canvas id="simChannelChart"></canvas>
+              </div>
+            </div>
+
+            <div>
+              <div class="roster-controls">
+                <div class="field-col">
+                  <label for="roster-filter">名單檢視篩選條件</label>
+                  <select id="roster-filter" onchange="renderRosterTable()">
+                    <option value="all">全部應考人 (150 筆)</option>
+                    <option value="admit">本次判定錄取</option>
+                    <option value="reject">本次判定淘汰</option>
+                    <option value="fp_prevented">純筆試誤錄取且本次成功攔截</option>
+                    <option value="saved_by_boost">受惠三明治補救新錄取</option>
+                    <option value="fn_gems">純筆試錯殺遺珠（本次錄取）</option>
+                  </select>
+                </div>
+                <div class="field-col">
+                  <label for="roster-search">搜尋應考編號或姓名</label>
+                  <input type="text" id="roster-search" placeholder="例如 POL-016 或 黃" oninput="renderRosterTable()">
+                </div>
+                <div class="field-col">
+                  <span class="stamp-tag" id="roster-count-label" style="min-height:44px; padding:0 0.75rem;">顯示 150 筆</span>
+                </div>
+              </div>
+
+              <div class="table-scroll" style="max-height: 360px; overflow-y: auto; border: var(--hairline);">
+                <table class="charter-table">
+                  <thead>
+                    <tr>
+                      <th>編號 / 姓名</th>
+                      <th>管道</th>
+                      <th class="num">筆試</th>
+                      <th class="num">體能</th>
+                      <th class="num">抗壓</th>
+                      <th class="num">EQ/MQ</th>
+                      <th class="num">適任分</th>
+                      <th>本次判定結果</th>
+                    </tr>
+                  </thead>
+                  <tbody id="roster-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 06: Recommendations -->
+    <section id="sec-policy" class="report-section reveal-item">
+      <div class="section-head">
+        <span class="section-kicker">SECTION 06 // POLICY RECOMMENDATIONS</span>
+        <h2>對我國警察人事考選機關之五項具體興革建議</h2>
+        <p class="section-lead">
+          綜合 150 筆資料之機器學習實證與反事實模擬結果，為兼顧執法品質、廉潔操守與人力招募彈性，謹向考選部、內政部警政署及警察教育體系提出下列具體建議。
+        </p>
+      </div>
+
+      <div class="rec-grid">
+        <article class="rec-card">
+          <span class="rec-index">01 // 雙軌分流與教考用整合</span>
+          <h3>維護「先教訓後考用」優勢，一般生與養成體系適度分流</h3>
+          <p>
+            模擬顯示養成體系錄取率達 90.0% 且體能零紅線。應維持警大、警專長期住宿養成與警察倫理薰陶機制，並將一般生特考與警校生特考科目及評量規格分流設計，避免單軌混考稀釋專業度。
+          </p>
+        </article>
+
+        <article class="rec-card">
+          <span class="rec-index">02 // 專責測驗研發中心</span>
+          <h3>考選部建置「警察心理與評鑑測驗研發中心」</h3>
+          <p>
+            參照大學入學考試中心模式，結合人事心理與警政專家，研發具高信度、效度與全國常模之警察智力、性向、人格量表及情境實作題庫，定期校準預試並提供多套複本。
+          </p>
+        </article>
+
+        <article class="rec-card">
+          <span class="rec-index">03 // 多元關卡與紅線零容忍</h3>
+          <h3>廢除「純筆試」單一決定，導入心理、體適能、品德深查與測謊</h3>
+          <p>
+            反事實模擬證實純筆試將誤納 43.8% 不適任者（含反社會與貪瀆高風險 9 人）。一般生特考初試後應放大複試倍數，於複試全面施測體適能、抗壓、情緒商數、品德背景調查與測謊，嚴守一票否決紅線。
+          </p>
+        </article>
+
+        <article class="rec-card">
+          <span class="rec-index">04 // 三明治與師徒制補救訓練</h3>
+          <h3>將「高筆試偏弱型」人才透過分階段實務補救轉化為適任警力</h3>
+          <p>
+            情境 B 證實，對一般生導入三明治教學與師徒制實習（強化體能與抗壓訓練），可使一般生錄取率由 25.0% 提升至 43.3%，在不犧牲品德與心理紅線的前提下有效擴充優質警力。
+          </p>
+        </article>
+
+        <article class="rec-card">
+          <span class="rec-index">05 // 職前篩檢與在職諮商追蹤</span>
+          <h3>建立高壓力職務預警與常態心理韌性輔導機制</h3>
+          <p>
+            警察工作壓力與自殺、離職風險居公務體系之首。除入職前以心理測驗篩除高風險族群外，對於「合格錄取（建議輔導）」之新進人員應於實習與初任期間建置常態心理諮商支持網，並規範合理服務年限。
+          </p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <h2>參考文獻與研究資料出處</h2>
+        <ol class="ref-list">
+          <li>
+            馬傳鎮、黃富源（2010）。〈心理測驗在警察人員甄選上之應用—兼論我國警察人員考選制度之興革〉。收錄於《警察人員甄選心理測驗應用研究論文彙編》。
+          </li>
+          <li>
+            模擬實證資料集：《警察人員甄選150筆模擬資料.csv》（N = 150，涵蓋報考管道、筆試成績、智力測驗 IQ、情緒商數 EQ、道德廉潔 MQ、抗壓性與挫折容忍、果斷性與危機應變、團隊合作與溝通、體適能測驗、情境實作與口試、品德與背景調查、反社會與貪瀆風險及多關卡淘汰判定）。
+          </li>
+        </ol>
+      </div>
+      <div>
+        <h2>專題規劃與模型說明</h2>
+        <p style="margin:0 0 var(--space-sm); font-size:0.9rem; color:var(--on-surface-variant);">
+          本互動研究頁面專為<strong>「2027 銘傳大學 70 周年校慶｜公共事務與行政管理學系」</strong>製作（<strong>黃富源系列規劃</strong>）。所有反事實計算、紅線淘汰統計、K-Means 畫像分析與模擬器演算皆直接於瀏覽器端對 150 筆模擬應考資料即時運算完成。
+        </p>
+        <p style="margin:0; font-size:0.84rem; color:var(--on-surface-variant);">
+          註：模擬器中之三明治訓練增益分數會同步依實務權重計入綜合適任評分，供政策敏感度推估參考。
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* Exact 150-record dataset from 警察人員甄選150筆模擬資料.csv */
+    /* ch: 1=警大/警專養成, 0=一般生警察特考; st: 2=優先錄取, 1=合格錄取, 0=關鍵門檻淘汰, -1=總分未達標 */
+    const RAW_CANDIDATES = [
+      {id:`POL-001`,name:`李O四`,ch:1,w:65,iq:108,eq:59,mq:83,res:73,dec:78,team:64,fit:82,sit:77,bg:1,risk:0,sc:70.5,st:1,lb:1},
+      {id:`POL-002`,name:`張O三`,ch:1,w:71,iq:115,eq:60,mq:79,res:79,dec:62,team:80,fit:84,sit:82,bg:1,risk:0,sc:73.4,st:1,lb:1},
+      {id:`POL-003`,name:`林O文`,ch:1,w:74,iq:105,eq:93,mq:85,res:58,dec:80,team:72,fit:73,sit:98,bg:1,risk:0,sc:76.1,st:2,lb:1},
+      {id:`POL-004`,name:`洪O明`,ch:0,w:67,iq:126,eq:65,mq:63,res:73,dec:72,team:61,fit:66,sit:70,bg:1,risk:0,sc:69.6,st:1,lb:1},
+      {id:`POL-005`,name:`李O琪`,ch:0,w:80,iq:94,eq:79,mq:56,res:65,dec:73,team:58,fit:79,sit:56,bg:1,risk:1,sc:65.9,st:0,lb:0},
+      {id:`POL-006`,name:`許O琳`,ch:1,w:71,iq:104,eq:65,mq:89,res:57,dec:66,team:72,fit:62,sit:75,bg:1,risk:0,sc:68.6,st:1,lb:1},
+      {id:`POL-007`,name:`謝O琪`,ch:1,w:78,iq:105,eq:76,mq:86,res:66,dec:91,team:81,fit:78,sit:66,bg:1,risk:0,sc:76.1,st:2,lb:1},
+      {id:`POL-008`,name:`羅O琳`,ch:0,w:83,iq:114,eq:70,mq:86,res:67,dec:61,team:79,fit:55,sit:96,bg:1,risk:0,sc:74.8,st:0,lb:0},
+      {id:`POL-009`,name:`王O嘉`,ch:0,w:79,iq:93,eq:63,mq:63,res:56,dec:76,team:42,fit:70,sit:80,bg:1,risk:0,sc:62.3,st:-1,lb:0},
+      {id:`POL-010`,name:`王O茹`,ch:1,w:73,iq:107,eq:82,mq:77,res:71,dec:89,team:78,fit:86,sit:80,bg:1,risk:0,sc:76.6,st:2,lb:1},
+      {id:`POL-011`,name:`周O婷`,ch:1,w:73,iq:111,eq:74,mq:83,res:72,dec:63,team:78,fit:73,sit:80,bg:1,risk:0,sc:73.9,st:1,lb:1},
+      {id:`POL-012`,name:`蔡O威`,ch:0,w:99,iq:102,eq:68,mq:70,res:78,dec:60,team:72,fit:67,sit:52,bg:1,risk:0,sc:71.7,st:1,lb:1},
+      {id:`POL-013`,name:`蘇O安`,ch:0,w:99,iq:104,eq:66,mq:58,res:72,dec:79,team:68,fit:50,sit:75,bg:1,risk:0,sc:70.9,st:0,lb:0},
+      {id:`POL-014`,name:`陳O琪`,ch:1,w:78,iq:114,eq:73,mq:89,res:73,dec:80,team:80,fit:84,sit:82,bg:1,risk:0,sc:78.6,st:2,lb:1},
+      {id:`POL-015`,name:`蘇O恩`,ch:1,w:75,iq:105,eq:52,mq:91,res:79,dec:68,team:80,fit:86,sit:76,bg:1,risk:0,sc:73.3,st:0,lb:0},
+      {id:`POL-016`,name:`楊O明`,ch:1,w:73,iq:124,eq:68,mq:87,res:60,dec:73,team:99,fit:90,sit:67,bg:1,risk:1,sc:77.3,st:0,lb:0},
+      {id:`POL-017`,name:`蔡O雅`,ch:0,w:85,iq:124,eq:87,mq:79,res:52,dec:57,team:62,fit:87,sit:76,bg:1,risk:0,sc:74.5,st:0,lb:0},
+      {id:`POL-018`,name:`何O文`,ch:1,w:68,iq:114,eq:90,mq:83,res:72,dec:75,team:62,fit:87,sit:83,bg:1,risk:0,sc:76.5,st:2,lb:1},
+      {id:`POL-019`,name:`徐O智`,ch:1,w:65,iq:106,eq:92,mq:86,res:65,dec:85,team:76,fit:70,sit:73,bg:1,risk:0,sc:75.5,st:2,lb:1},
+      {id:`POL-020`,name:`蔡O宏`,ch:1,w:68,iq:112,eq:68,mq:81,res:75,dec:56,team:66,fit:83,sit:88,bg:1,risk:0,sc:71.6,st:1,lb:1},
+      {id:`POL-021`,name:`邱O軒`,ch:1,w:79,iq:96,eq:76,mq:81,res:70,dec:69,team:72,fit:75,sit:80,bg:1,risk:0,sc:72.1,st:1,lb:1},
+      {id:`POL-022`,name:`王O偉`,ch:1,w:66,iq:115,eq:65,mq:71,res:74,dec:75,team:75,fit:80,sit:92,bg:1,risk:0,sc:72.5,st:1,lb:1},
+      {id:`POL-023`,name:`羅O恩`,ch:1,w:72,iq:119,eq:80,mq:67,res:77,dec:95,team:70,fit:78,sit:84,bg:1,risk:0,sc:77.2,st:2,lb:1},
+      {id:`POL-024`,name:`何O茹`,ch:1,w:74,iq:91,eq:68,mq:82,res:80,dec:75,team:70,fit:67,sit:82,bg:1,risk:0,sc:71.1,st:1,lb:1},
+      {id:`POL-025`,name:`劉O嘉`,ch:0,w:79,iq:94,eq:47,mq:92,res:66,dec:64,team:59,fit:56,sit:75,bg:1,risk:0,sc:65.5,st:0,lb:0},
+      {id:`POL-026`,name:`洪O嘉`,ch:1,w:74,iq:111,eq:73,mq:73,res:69,dec:88,team:85,fit:84,sit:81,bg:1,risk:0,sc:75.7,st:2,lb:1},
+      {id:`POL-027`,name:`王O智`,ch:1,w:76,iq:93,eq:61,mq:88,res:61,dec:64,team:68,fit:85,sit:65,bg:0,risk:0,sc:67.4,st:0,lb:0},
+      {id:`POL-028`,name:`江O翔`,ch:1,w:91,iq:107,eq:85,mq:76,res:68,dec:80,team:77,fit:79,sit:70,bg:1,risk:0,sc:77.3,st:2,lb:1},
+      {id:`POL-029`,name:`鄭O文`,ch:1,w:73,iq:123,eq:75,mq:92,res:74,dec:87,team:60,fit:74,sit:61,bg:1,risk:0,sc:77.4,st:2,lb:1},
+      {id:`POL-030`,name:`莊O琳`,ch:1,w:73,iq:125,eq:70,mq:90,res:76,dec:72,team:87,fit:80,sit:98,bg:1,risk:0,sc:80.3,st:2,lb:1},
+      {id:`POL-031`,name:`許O安`,ch:1,w:77,iq:96,eq:81,mq:85,res:71,dec:86,team:87,fit:87,sit:83,bg:1,risk:0,sc:77.2,st:2,lb:1},
+      {id:`POL-032`,name:`何O華`,ch:0,w:77,iq:102,eq:38,mq:95,res:59,dec:75,team:63,fit:63,sit:46,bg:1,risk:0,sc:64.9,st:0,lb:0},
+      {id:`POL-033`,name:`呂O智`,ch:0,w:98,iq:104,eq:50,mq:83,res:57,dec:60,team:63,fit:86,sit:62,bg:1,risk:0,sc:68.6,st:0,lb:0},
+      {id:`POL-034`,name:`羅O宇`,ch:1,w:68,iq:109,eq:68,mq:80,res:86,dec:93,team:81,fit:78,sit:83,bg:1,risk:0,sc:77.3,st:2,lb:1},
+      {id:`POL-035`,name:`蕭O雅`,ch:0,w:76,iq:118,eq:91,mq:98,res:63,dec:55,team:78,fit:79,sit:83,bg:1,risk:1,sc:78.6,st:0,lb:0},
+      {id:`POL-036`,name:`張O恩`,ch:1,w:91,iq:110,eq:86,mq:83,res:75,dec:65,team:88,fit:75,sit:70,bg:1,risk:0,sc:79.5,st:2,lb:1},
+      {id:`POL-037`,name:`曾O傑`,ch:0,w:80,iq:96,eq:57,mq:85,res:60,dec:79,team:58,fit:53,sit:83,bg:1,risk:0,sc:67.1,st:0,lb:0},
+      {id:`POL-038`,name:`邱O華`,ch:0,w:80,iq:102,eq:61,mq:61,res:69,dec:72,team:73,fit:79,sit:42,bg:1,risk:0,sc:66.5,st:1,lb:1},
+      {id:`POL-039`,name:`郭O嘉`,ch:1,w:80,iq:93,eq:74,mq:99,res:69,dec:73,team:93,fit:68,sit:73,bg:1,risk:0,sc:75.8,st:2,lb:1},
+      {id:`POL-040`,name:`賴O明`,ch:0,w:71,iq:98,eq:64,mq:56,res:54,dec:53,team:79,fit:72,sit:77,bg:1,risk:0,sc:62.1,st:0,lb:0},
+      {id:`POL-041`,name:`呂O婷`,ch:1,w:68,iq:98,eq:93,mq:73,res:76,dec:87,team:72,fit:73,sit:83,bg:1,risk:0,sc:74.9,st:1,lb:1},
+      {id:`POL-042`,name:`蔡O哲`,ch:0,w:80,iq:121,eq:74,mq:76,res:40,dec:59,team:80,fit:83,sit:74,bg:1,risk:0,sc:70.8,st:0,lb:0},
+      {id:`POL-043`,name:`陳O明`,ch:0,w:89,iq:103,eq:65,mq:86,res:55,dec:66,team:70,fit:55,sit:61,bg:1,risk:1,sc:69.2,st:0,lb:0},
+      {id:`POL-044`,name:`江O琪`,ch:1,w:68,iq:112,eq:81,mq:87,res:60,dec:78,team:73,fit:74,sit:79,bg:1,risk:0,sc:74.2,st:1,lb:1},
+      {id:`POL-045`,name:`周O凱`,ch:1,w:70,iq:119,eq:65,mq:84,res:65,dec:74,team:81,fit:83,sit:68,bg:1,risk:0,sc:73.8,st:1,lb:1},
+      {id:`POL-046`,name:`莊O雅`,ch:1,w:89,iq:101,eq:71,mq:86,res:52,dec:67,team:78,fit:85,sit:71,bg:1,risk:0,sc:72.2,st:0,lb:0},
+      {id:`POL-047`,name:`邱O宏`,ch:1,w:65,iq:97,eq:76,mq:77,res:70,dec:91,team:66,fit:78,sit:71,bg:1,risk:0,sc:70.9,st:1,lb:1},
+      {id:`POL-048`,name:`陳O涵`,ch:0,w:73,iq:107,eq:73,mq:57,res:56,dec:76,team:72,fit:38,sit:53,bg:1,risk:0,sc:64.4,st:0,lb:0},
+      {id:`POL-049`,name:`劉O宇`,ch:1,w:77,iq:97,eq:70,mq:91,res:69,dec:87,team:75,fit:75,sit:77,bg:1,risk:0,sc:74.4,st:1,lb:1},
+      {id:`POL-050`,name:`張O華`,ch:0,w:59,iq:120,eq:74,mq:76,res:87,dec:55,team:72,fit:56,sit:72,bg:1,risk:0,sc:71.8,st:0,lb:0},
+      {id:`POL-051`,name:`楊O哲`,ch:1,w:78,iq:116,eq:63,mq:81,res:66,dec:66,team:80,fit:88,sit:80,bg:1,risk:0,sc:73.9,st:1,lb:1},
+      {id:`POL-052`,name:`徐O雅`,ch:0,w:75,iq:123,eq:67,mq:80,res:66,dec:85,team:56,fit:78,sit:72,bg:1,risk:0,sc:73.6,st:1,lb:1},
+      {id:`POL-053`,name:`邱O峰`,ch:1,w:80,iq:103,eq:95,mq:98,res:65,dec:66,team:78,fit:78,sit:83,bg:1,risk:0,sc:78.7,st:2,lb:1},
+      {id:`POL-054`,name:`陳O凱`,ch:0,w:72,iq:114,eq:76,mq:72,res:73,dec:63,team:84,fit:53,sit:54,bg:0,risk:0,sc:71.3,st:0,lb:0},
+      {id:`POL-055`,name:`李O哲`,ch:1,w:77,iq:102,eq:77,mq:71,res:55,dec:64,team:88,fit:93,sit:90,bg:1,risk:0,sc:71.7,st:1,lb:1},
+      {id:`POL-056`,name:`徐O華`,ch:0,w:76,iq:121,eq:69,mq:59,res:61,dec:62,team:79,fit:74,sit:63,bg:1,risk:1,sc:69.2,st:0,lb:0},
+      {id:`POL-057`,name:`周O豪`,ch:1,w:82,iq:95,eq:56,mq:75,res:70,dec:64,team:81,fit:66,sit:91,bg:1,risk:0,sc:69.0,st:1,lb:1},
+      {id:`POL-058`,name:`許O翔`,ch:0,w:79,iq:97,eq:81,mq:48,res:61,dec:59,team:70,fit:51,sit:96,bg:1,risk:0,sc:65.1,st:0,lb:0},
+      {id:`POL-059`,name:`李O豪`,ch:0,w:82,iq:110,eq:46,mq:59,res:60,dec:73,team:43,fit:62,sit:65,bg:1,risk:0,sc:61.7,st:0,lb:0},
+      {id:`POL-060`,name:`徐O恩`,ch:0,w:67,iq:114,eq:60,mq:78,res:52,dec:61,team:70,fit:84,sit:56,bg:1,risk:0,sc:66.0,st:0,lb:0},
+      {id:`POL-061`,name:`徐O茹`,ch:1,w:77,iq:106,eq:68,mq:77,res:94,dec:77,team:71,fit:87,sit:79,bg:1,risk:0,sc:76.5,st:2,lb:1},
+      {id:`POL-062`,name:`邱O威`,ch:0,w:77,iq:93,eq:90,mq:89,res:46,dec:63,team:69,fit:66,sit:66,bg:1,risk:0,sc:68.9,st:0,lb:0},
+      {id:`POL-063`,name:`邱O嘉`,ch:1,w:67,iq:96,eq:84,mq:69,res:70,dec:67,team:80,fit:94,sit:68,bg:1,risk:0,sc:70.6,st:1,lb:1},
+      {id:`POL-064`,name:`何O涵`,ch:1,w:83,iq:110,eq:66,mq:75,res:75,dec:69,team:75,fit:67,sit:90,bg:1,risk:0,sc:73.8,st:1,lb:1},
+      {id:`POL-065`,name:`洪O宇`,ch:0,w:85,iq:104,eq:43,mq:77,res:62,dec:78,team:77,fit:62,sit:44,bg:1,risk:0,sc:66.5,st:0,lb:0},
+      {id:`POL-066`,name:`何O誠`,ch:1,w:73,iq:106,eq:58,mq:82,res:78,dec:66,team:74,fit:84,sit:87,bg:1,risk:0,sc:72.2,st:1,lb:1},
+      {id:`POL-067`,name:`謝O翔`,ch:1,w:68,iq:99,eq:70,mq:88,res:65,dec:68,team:64,fit:70,sit:79,bg:1,risk:0,sc:69.1,st:1,lb:1},
+      {id:`POL-068`,name:`王O勇`,ch:0,w:86,iq:117,eq:78,mq:87,res:60,dec:63,team:93,fit:70,sit:55,bg:1,risk:1,sc:76.3,st:0,lb:0},
+      {id:`POL-069`,name:`劉O安`,ch:0,w:82,iq:94,eq:56,mq:79,res:55,dec:60,team:67,fit:67,sit:79,bg:1,risk:0,sc:64.8,st:-1,lb:0},
+      {id:`POL-070`,name:`李O涵`,ch:1,w:62,iq:100,eq:92,mq:88,res:77,dec:83,team:79,fit:93,sit:81,bg:1,risk:0,sc:77.8,st:2,lb:1},
+      {id:`POL-071`,name:`葉O琳`,ch:1,w:89,iq:96,eq:71,mq:99,res:84,dec:82,team:75,fit:79,sit:69,bg:1,risk:0,sc:78.9,st:2,lb:1},
+      {id:`POL-072`,name:`蔡O琪`,ch:0,w:62,iq:104,eq:61,mq:94,res:66,dec:73,team:47,fit:64,sit:83,bg:1,risk:0,sc:67.5,st:1,lb:1},
+      {id:`POL-073`,name:`蘇O哲`,ch:0,w:75,iq:89,eq:77,mq:67,res:71,dec:46,team:71,fit:96,sit:78,bg:1,risk:0,sc:67.1,st:1,lb:1},
+      {id:`POL-074`,name:`廖O豪`,ch:1,w:81,iq:120,eq:76,mq:82,res:77,dec:73,team:80,fit:80,sit:67,bg:1,risk:0,sc:78.4,st:2,lb:1},
+      {id:`POL-075`,name:`吳O茹`,ch:0,w:84,iq:111,eq:63,mq:73,res:68,dec:44,team:56,fit:50,sit:42,bg:1,risk:0,sc:64.6,st:0,lb:0},
+      {id:`POL-076`,name:`莊O峰`,ch:1,w:65,iq:105,eq:88,mq:76,res:68,dec:52,team:81,fit:71,sit:72,bg:1,risk:0,sc:70.8,st:1,lb:1},
+      {id:`POL-077`,name:`蘇O軒`,ch:1,w:71,iq:109,eq:58,mq:84,res:73,dec:88,team:89,fit:97,sit:77,bg:1,risk:0,sc:75.8,st:2,lb:1},
+      {id:`POL-078`,name:`林O琳`,ch:1,w:69,iq:99,eq:66,mq:89,res:74,dec:77,team:76,fit:81,sit:71,bg:1,risk:0,sc:72.4,st:1,lb:1},
+      {id:`POL-079`,name:`陳O威`,ch:0,w:64,iq:120,eq:77,mq:79,res:58,dec:79,team:59,fit:70,sit:82,bg:1,risk:0,sc:71.4,st:1,lb:1},
+      {id:`POL-080`,name:`曾O宏`,ch:1,w:70,iq:112,eq:88,mq:89,res:61,dec:73,team:95,fit:66,sit:66,bg:1,risk:0,sc:76.6,st:2,lb:1},
+      {id:`POL-081`,name:`黃O峰`,ch:1,w:73,iq:122,eq:90,mq:91,res:91,dec:89,team:69,fit:78,sit:58,bg:1,risk:0,sc:83.0,st:2,lb:1},
+      {id:`POL-082`,name:`蔡O翔`,ch:0,w:81,iq:95,eq:63,mq:78,res:61,dec:64,team:63,fit:77,sit:76,bg:1,risk:0,sc:67.0,st:1,lb:1},
+      {id:`POL-083`,name:`莊O豪`,ch:1,w:73,iq:93,eq:74,mq:73,res:75,dec:57,team:80,fit:62,sit:81,bg:1,risk:0,sc:68.9,st:1,lb:1},
+      {id:`POL-084`,name:`蔡O志`,ch:0,w:76,iq:106,eq:83,mq:40,res:42,dec:57,team:71,fit:51,sit:59,bg:1,risk:0,sc:60.5,st:0,lb:0},
+      {id:`POL-085`,name:`周O宏`,ch:0,w:89,iq:98,eq:71,mq:73,res:66,dec:62,team:70,fit:76,sit:55,bg:1,risk:1,sc:69.3,st:0,lb:0},
+      {id:`POL-086`,name:`蔡O茹`,ch:1,w:67,iq:119,eq:79,mq:81,res:69,dec:56,team:87,fit:82,sit:77,bg:1,risk:0,sc:74.8,st:1,lb:1},
+      {id:`POL-087`,name:`劉O文`,ch:0,w:77,iq:109,eq:53,mq:54,res:82,dec:55,team:68,fit:69,sit:94,bg:1,risk:0,sc:66.9,st:0,lb:0},
+      {id:`POL-088`,name:`賴O雯`,ch:0,w:87,iq:100,eq:86,mq:70,res:56,dec:69,team:57,fit:77,sit:60,bg:1,risk:0,sc:69.3,st:1,lb:1},
+      {id:`POL-089`,name:`郭O誠`,ch:0,w:70,iq:108,eq:77,mq:45,res:55,dec:69,team:57,fit:59,sit:63,bg:1,risk:1,sc:62.1,st:0,lb:0},
+      {id:`POL-090`,name:`徐O雯`,ch:1,w:78,iq:109,eq:62,mq:84,res:75,dec:98,team:75,fit:88,sit:92,bg:1,risk:0,sc:77.7,st:2,lb:1},
+      {id:`POL-091`,name:`蕭O四`,ch:1,w:81,iq:106,eq:72,mq:90,res:75,dec:77,team:66,fit:88,sit:80,bg:1,risk:0,sc:76.4,st:2,lb:1},
+      {id:`POL-092`,name:`莊O宇`,ch:0,w:85,iq:112,eq:89,mq:71,res:76,dec:61,team:73,fit:79,sit:55,bg:0,risk:0,sc:75.3,st:0,lb:0},
+      {id:`POL-093`,name:`洪O豪`,ch:1,w:68,iq:106,eq:81,mq:82,res:74,dec:76,team:90,fit:80,sit:60,bg:1,risk:0,sc:75.4,st:2,lb:1},
+      {id:`POL-094`,name:`徐O誠`,ch:1,w:79,iq:106,eq:92,mq:78,res:76,dec:59,team:80,fit:99,sit:65,bg:1,risk:0,sc:76.9,st:2,lb:1},
+      {id:`POL-095`,name:`何O威`,ch:1,w:82,iq:116,eq:69,mq:85,res:82,dec:82,team:97,fit:87,sit:62,bg:1,risk:0,sc:80.7,st:2,lb:1},
+      {id:`POL-096`,name:`蕭O婷`,ch:1,w:79,iq:99,eq:84,mq:80,res:71,dec:74,team:89,fit:79,sit:74,bg:1,risk:0,sc:75.9,st:2,lb:1},
+      {id:`POL-097`,name:`黃O嘉`,ch:1,w:75,iq:116,eq:76,mq:84,res:73,dec:84,team:79,fit:78,sit:73,bg:1,risk:0,sc:77.7,st:2,lb:1},
+      {id:`POL-098`,name:`賴O威`,ch:1,w:75,iq:111,eq:84,mq:84,res:64,dec:73,team:78,fit:84,sit:87,bg:1,risk:0,sc:76.5,st:2,lb:1},
+      {id:`POL-099`,name:`吳O傑`,ch:1,w:86,iq:107,eq:66,mq:76,res:85,dec:62,team:81,fit:75,sit:74,bg:1,risk:0,sc:74.9,st:1,lb:1},
+      {id:`POL-100`,name:`鄭O智`,ch:0,w:77,iq:104,eq:69,mq:75,res:71,dec:40,team:62,fit:58,sit:90,bg:0,risk:1,sc:67.1,st:0,lb:0},
+      {id:`POL-101`,name:`賴O宇`,ch:0,w:77,iq:106,eq:63,mq:66,res:54,dec:59,team:54,fit:65,sit:56,bg:1,risk:0,sc:62.4,st:0,lb:0},
+      {id:`POL-102`,name:`周O嘉`,ch:0,w:75,iq:108,eq:92,mq:61,res:58,dec:81,team:84,fit:59,sit:59,bg:1,risk:0,sc:71.6,st:0,lb:0},
+      {id:`POL-103`,name:`蔡O峰`,ch:0,w:79,iq:113,eq:71,mq:73,res:78,dec:60,team:72,fit:96,sit:77,bg:1,risk:0,sc:74.2,st:1,lb:1},
+      {id:`POL-104`,name:`楊O誠`,ch:0,w:69,iq:115,eq:79,mq:70,res:45,dec:71,team:61,fit:87,sit:63,bg:1,risk:0,sc:67.7,st:0,lb:0},
+      {id:`POL-105`,name:`蔡O宇`,ch:0,w:92,iq:95,eq:79,mq:57,res:96,dec:88,team:63,fit:59,sit:48,bg:1,risk:0,sc:73.2,st:0,lb:0},
+      {id:`POL-106`,name:`林O軒`,ch:0,w:74,iq:104,eq:65,mq:57,res:60,dec:73,team:58,fit:94,sit:91,bg:1,risk:1,sc:66.4,st:0,lb:0},
+      {id:`POL-107`,name:`陳O四`,ch:1,w:74,iq:112,eq:69,mq:80,res:62,dec:70,team:72,fit:92,sit:71,bg:1,risk:0,sc:72.1,st:1,lb:1},
+      {id:`POL-108`,name:`洪O三`,ch:0,w:67,iq:97,eq:70,mq:56,res:56,dec:83,team:79,fit:74,sit:73,bg:0,risk:0,sc:65.4,st:0,lb:0},
+      {id:`POL-109`,name:`呂O偉`,ch:1,w:79,iq:107,eq:83,mq:78,res:54,dec:77,team:73,fit:97,sit:70,bg:1,risk:0,sc:73.6,st:0,lb:0},
+      {id:`POL-110`,name:`黃O四`,ch:0,w:81,iq:109,eq:88,mq:74,res:58,dec:55,team:66,fit:88,sit:72,bg:1,risk:1,sc:71.8,st:0,lb:0},
+      {id:`POL-111`,name:`謝O峰`,ch:0,w:82,iq:114,eq:76,mq:68,res:87,dec:88,team:72,fit:56,sit:68,bg:1,risk:0,sc:76.5,st:0,lb:0},
+      {id:`POL-112`,name:`蕭O傑`,ch:0,w:76,iq:109,eq:63,mq:64,res:53,dec:57,team:72,fit:60,sit:58,bg:1,risk:0,sc:63.7,st:0,lb:0},
+      {id:`POL-113`,name:`廖O嘉`,ch:1,w:82,iq:118,eq:69,mq:86,res:69,dec:63,team:60,fit:75,sit:79,bg:0,risk:0,sc:73.9,st:0,lb:0},
+      {id:`POL-114`,name:`林O琪`,ch:1,w:62,iq:106,eq:83,mq:79,res:70,dec:78,team:74,fit:75,sit:92,bg:1,risk:0,sc:73.7,st:1,lb:1},
+      {id:`POL-115`,name:`郭O傑`,ch:0,w:85,iq:92,eq:60,mq:77,res:64,dec:58,team:71,fit:72,sit:56,bg:1,risk:0,sc:65.9,st:1,lb:1},
+      {id:`POL-116`,name:`羅O明`,ch:1,w:73,iq:97,eq:71,mq:84,res:81,dec:83,team:73,fit:83,sit:75,bg:1,risk:0,sc:74.4,st:1,lb:1},
+      {id:`POL-117`,name:`何O宇`,ch:1,w:79,iq:100,eq:75,mq:92,res:59,dec:68,team:85,fit:99,sit:68,bg:1,risk:0,sc:74.4,st:1,lb:1},
+      {id:`POL-118`,name:`高O嘉`,ch:1,w:83,iq:103,eq:70,mq:74,res:78,dec:77,team:80,fit:83,sit:62,bg:1,risk:0,sc:74.2,st:1,lb:1},
+      {id:`POL-119`,name:`邱O哲`,ch:0,w:85,iq:105,eq:44,mq:77,res:58,dec:61,team:86,fit:79,sit:48,bg:1,risk:0,sc:66.5,st:0,lb:0},
+      {id:`POL-120`,name:`許O琪`,ch:1,w:92,iq:116,eq:71,mq:91,res:78,dec:90,team:71,fit:86,sit:82,bg:1,risk:0,sc:82.0,st:2,lb:1},
+      {id:`POL-121`,name:`吳O豪`,ch:1,w:61,iq:102,eq:82,mq:82,res:70,dec:77,team:62,fit:93,sit:67,bg:1,risk:0,sc:71.5,st:1,lb:1},
+      {id:`POL-122`,name:`陳O安`,ch:0,w:94,iq:107,eq:73,mq:67,res:71,dec:82,team:82,fit:78,sit:72,bg:1,risk:0,sc:75.8,st:2,lb:1},
+      {id:`POL-123`,name:`王O琪`,ch:1,w:79,iq:132,eq:84,mq:86,res:85,dec:72,team:82,fit:76,sit:74,bg:1,risk:0,sc:83.3,st:2,lb:1},
+      {id:`POL-124`,name:`許O智`,ch:1,w:76,iq:109,eq:92,mq:92,res:73,dec:98,team:83,fit:92,sit:62,bg:1,risk:0,sc:82.3,st:2,lb:1},
+      {id:`POL-125`,name:`葉O智`,ch:1,w:71,iq:116,eq:72,mq:75,res:79,dec:88,team:62,fit:96,sit:78,bg:1,risk:0,sc:75.9,st:2,lb:1},
+      {id:`POL-126`,name:`黃O志`,ch:1,w:79,iq:108,eq:76,mq:89,res:93,dec:66,team:91,fit:61,sit:73,bg:1,risk:0,sc:79.3,st:2,lb:1},
+      {id:`POL-127`,name:`張O婷`,ch:1,w:70,iq:101,eq:53,mq:75,res:51,dec:78,team:72,fit:79,sit:76,bg:1,risk:0,sc:65.3,st:0,lb:0},
+      {id:`POL-128`,name:`洪O文`,ch:1,w:73,iq:97,eq:85,mq:77,res:74,dec:75,team:78,fit:79,sit:62,bg:1,risk:0,sc:73.2,st:1,lb:1},
+      {id:`POL-129`,name:`葉O雯`,ch:1,w:82,iq:108,eq:68,mq:81,res:75,dec:57,team:74,fit:78,sit:80,bg:1,risk:1,sc:73.2,st:0,lb:0},
+      {id:`POL-130`,name:`許O宇`,ch:0,w:82,iq:110,eq:73,mq:87,res:67,dec:64,team:64,fit:65,sit:81,bg:1,risk:0,sc:73.1,st:1,lb:1},
+      {id:`POL-131`,name:`王O雅`,ch:1,w:79,iq:107,eq:75,mq:75,res:76,dec:86,team:73,fit:88,sit:91,bg:1,risk:0,sc:76.8,st:2,lb:1},
+      {id:`POL-132`,name:`楊O華`,ch:1,w:66,iq:106,eq:76,mq:99,res:82,dec:81,team:77,fit:87,sit:86,bg:1,risk:0,sc:78.9,st:2,lb:1},
+      {id:`POL-133`,name:`吳O翔`,ch:1,w:77,iq:111,eq:79,mq:94,res:84,dec:68,team:83,fit:71,sit:81,bg:1,risk:0,sc:79.6,st:2,lb:1},
+      {id:`POL-134`,name:`吳O志`,ch:1,w:83,iq:119,eq:80,mq:87,res:98,dec:68,team:72,fit:84,sit:66,bg:1,risk:0,sc:81.9,st:2,lb:1},
+      {id:`POL-135`,name:`劉O明`,ch:1,w:82,iq:114,eq:69,mq:91,res:83,dec:82,team:68,fit:87,sit:96,bg:1,risk:0,sc:80.2,st:2,lb:1},
+      {id:`POL-136`,name:`林O婷`,ch:1,w:74,iq:100,eq:81,mq:89,res:79,dec:87,team:76,fit:89,sit:75,bg:1,risk:0,sc:78.0,st:2,lb:1},
+      {id:`POL-137`,name:`曾O哲`,ch:0,w:99,iq:99,eq:80,mq:67,res:62,dec:61,team:70,fit:83,sit:73,bg:1,risk:0,sc:71.9,st:1,lb:1},
+      {id:`POL-138`,name:`黃O琳`,ch:1,w:91,iq:118,eq:75,mq:92,res:67,dec:76,team:89,fit:81,sit:83,bg:1,risk:0,sc:81.5,st:2,lb:1},
+      {id:`POL-139`,name:`黃O涵`,ch:1,w:77,iq:116,eq:72,mq:86,res:57,dec:98,team:79,fit:88,sit:80,bg:1,risk:0,sc:77.6,st:2,lb:1},
+      {id:`POL-140`,name:`陳O嘉`,ch:0,w:84,iq:104,eq:63,mq:76,res:40,dec:79,team:74,fit:73,sit:69,bg:1,risk:0,sc:67.5,st:0,lb:0},
+      {id:`POL-141`,name:`何O雯`,ch:1,w:67,iq:99,eq:80,mq:80,res:75,dec:74,team:93,fit:80,sit:84,bg:0,risk:0,sc:75.0,st:0,lb:0},
+      {id:`POL-142`,name:`徐O凱`,ch:0,w:84,iq:86,eq:82,mq:58,res:94,dec:47,team:70,fit:41,sit:96,bg:1,risk:0,sc:68.9,st:0,lb:0},
+      {id:`POL-143`,name:`張O智`,ch:1,w:78,iq:104,eq:79,mq:93,res:58,dec:69,team:62,fit:90,sit:76,bg:1,risk:0,sc:73.3,st:1,lb:1},
+      {id:`POL-144`,name:`何O翔`,ch:1,w:65,iq:111,eq:94,mq:79,res:71,dec:88,team:82,fit:83,sit:92,bg:1,risk:0,sc:78.9,st:2,lb:1},
+      {id:`POL-145`,name:`高O豪`,ch:0,w:77,iq:104,eq:55,mq:40,res:75,dec:77,team:77,fit:45,sit:50,bg:1,risk:0,sc:62.9,st:0,lb:0},
+      {id:`POL-146`,name:`王O翔`,ch:0,w:82,iq:97,eq:61,mq:67,res:71,dec:78,team:79,fit:84,sit:68,bg:1,risk:0,sc:70.0,st:1,lb:1},
+      {id:`POL-147`,name:`曾O宇`,ch:1,w:76,iq:118,eq:75,mq:73,res:71,dec:68,team:81,fit:87,sit:68,bg:1,risk:0,sc:74.9,st:1,lb:1},
+      {id:`POL-148`,name:`徐O明`,ch:1,w:81,iq:114,eq:85,mq:85,res:91,dec:67,team:94,fit:89,sit:85,bg:1,risk:0,sc:83.4,st:2,lb:1},
+      {id:`POL-149`,name:`高O哲`,ch:1,w:83,iq:106,eq:87,mq:83,res:83,dec:66,team:73,fit:92,sit:74,bg:1,risk:0,sc:78.6,st:2,lb:1},
+      {id:`POL-150`,name:`徐O威`,ch:0,w:94,iq:108,eq:69,mq:76,res:45,dec:63,team:82,fit:62,sit:63,bg:0,risk:0,sc:69.7,st:0,lb:0}
+    ];
+
+    /* Precompute Pure Written Top-96 counterfactual flag */
+    const pureWrittenOrder = RAW_CANDIDATES.slice().sort(function(a, b) {
+      if (b.w !== a.w) return b.w - a.w;
+      if (b.st !== a.st) return b.st - a.st;
+      return a.id.localeCompare(b.id);
+    });
+    const pureWrittenTop96Set = new Set(pureWrittenOrder.slice(0, 96).map(function(c) { return c.id; }));
+
+    /* Theme token reader for Chart.js */
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* Chart instances */
+    let mlChartInst = null;
+    let redlineChartInst = null;
+    let cfScatterInst = null;
+    let clusterChartInst = null;
+    let scenarioBenchInst = null;
+    let simChannelInst = null;
+
+    /* Simulator state */
+    const DEFAULT_STATE = {
+      fit: 60,
+      res: 55,
+      eq: 55,
+      mq: 55,
+      score: 65,
+      bg: true,
+      risk: true,
+      bfit: 0,
+      bres: 0,
+      beq: 0,
+      preset: `baseline`
+    };
+    let simState = Object.assign({}, DEFAULT_STATE);
+    let lastSimResults = [];
+
+    function getRedlineTriggers(c) {
+      const reasons = [];
+      if (c.fit < 60) reasons.push(`體適能 < 60 (${c.fit})`);
+      if (c.res < 55) reasons.push(`抗壓 < 55 (${c.res})`);
+      if (c.risk === 1) reasons.push(`反社會/貪瀆高風險`);
+      if (c.eq < 55) reasons.push(`EQ < 55 (${c.eq})`);
+      if (c.bg === 0) reasons.push(`品德背景異常`);
+      if (c.mq < 55) reasons.push(`MQ < 55 (${c.mq})`);
+      return reasons;
+    }
+
+    /* Section 01: ML Chart */
+    function initMlChart(mode) {
+      const canvas = document.getElementById(`mlChart`);
+      if (!canvas) return;
+      if (mlChartInst) mlChartInst.destroy();
+
+      const cNavy = getToken(`--data-1`);
+      const cBrass = getToken(`--data-2`);
+      const cGreen = getToken(`--data-3`);
+      const cSlate = getToken(`--data-4`);
+      const cError = getToken(`--data-5`);
+      const cInk = getToken(`--on-surface`);
+      const cGrid = getToken(`--outline-variant`);
+
+      if (mode === `features`) {
+        mlChartInst = new Chart(canvas, {
+          type: `bar`,
+          data: {
+            labels: [
+              `抗壓性與挫折容忍`,
+              `體適能測驗`,
+              `品德與背景調查`,
+              `反社會與貪瀆風險`,
+              `情緒商數 (EQ)`,
+              `道德廉潔 (MQ)`,
+              `綜合適任評分權重`,
+              `情境實作與口試`,
+              `筆試成績 (0-100)`
+            ],
+            datasets: [{
+              label: `特徵重要性 (%)`,
+              data: [23.4, 21.8, 15.6, 14.9, 9.8, 6.7, 4.1, 2.2, 1.5],
+              backgroundColor: [cNavy, cNavy, cError, cError, cBrass, cBrass, cGreen, cSlate, getToken(`--data-context`)],
+              borderRadius: 2
+            }]
+          },
+          options: {
+            indexAxis: `y`,
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(ctx) { return ` 特徵貢獻度：${ctx.parsed.x.toFixed(1)}%`; }
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                max: 28,
+                grid: { color: cGrid },
+                ticks: { color: cInk, callback: function(v) { return v + `%`; } }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: cInk, font: { size: 12, weight: `600` } }
+              }
+            }
+          }
+        });
+      } else {
+        mlChartInst = new Chart(canvas, {
+          type: `bar`,
+          data: {
+            labels: [`梯度提升樹 (GBDT)`, `隨機森林 (RF)`, `決策樹 (DT)`, `邏輯斯迴歸 (LR)`],
+            datasets: [
+              {
+                label: `測試集準確率 (%)`,
+                data: [92.0, 89.3, 86.7, 84.0],
+                backgroundColor: cNavy,
+                borderRadius: 2
+              },
+              {
+                label: `ROC-AUC (×100)`,
+                data: [99.1, 96.8, 89.2, 91.2],
+                backgroundColor: cBrass,
+                borderRadius: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: `top`, labels: { color: cInk } }
+            },
+            scales: {
+              y: {
+                min: 75,
+                max: 102,
+                grid: { color: cGrid },
+                ticks: { color: cInk }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { color: cInk, font: { weight: `600` } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function switchMlChart(mode) {
+      const btnFeat = document.getElementById(`btn-ml-feat`);
+      const btnPerf = document.getElementById(`btn-ml-perf`);
+      const titleEl = document.getElementById(`ml-chart-title`);
+      if (btnFeat && btnPerf) {
+        btnFeat.classList.toggle(`active`, mode === `features`);
+        btnPerf.classList.toggle(`active`, mode === `models`);
+      }
+      if (titleEl) {
+        titleEl.textContent = mode === `features`
+          ? `關鍵特徵重要性排序（梯度提升樹權重貢獻）`
+          : `四類機器學習模型準確率與 AUC 比較`;
+      }
+      initMlChart(mode);
+    }
+
+    /* Section 02: Redline Chart & Table */
+    function initRedlineChart() {
+      const canvas = document.getElementById(`redlineChart`);
+      if (!canvas) return;
+      if (redlineChartInst) redlineChartInst.destroy();
+
+      const cError = getToken(`--data-5`);
+      const cBrass = getToken(`--data-2`);
+      const cNavy = getToken(`--data-1`);
+      const cInk = getToken(`--on-surface`);
+      const cGrid = getToken(`--outline-variant`);
+
+      redlineChartInst = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [
+            `體適能 < 60 分 (全為一般生)`,
+            `抗壓性與挫折容忍 < 55 分`,
+            `反社會與貪瀆高風險`,
+            `情緒商數 (EQ) < 55 分`,
+            `品德與背景調查異常`,
+            `道德廉潔 (MQ) < 55 分`
+          ],
+          datasets: [{
+            label: `淘汰觸發人次`,
+            data: [18, 14, 12, 9, 8, 5],
+            backgroundColor: [cNavy, cBrass, cError, cBrass, cError, cBrass],
+            borderRadius: 2
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) { return ` 觸發該紅線淘汰：${ctx.parsed.x} 人`; }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 22,
+              grid: { color: cGrid },
+              ticks: { color: cInk, stepSize: 4 }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: cInk, font: { size: 12, weight: `600` } }
+            }
+          }
+        }
+      });
+    }
+
+    function filterRedline(type, btn) {
+      if (btn) {
+        const group = btn.parentElement;
+        if (group) {
+          group.querySelectorAll(`.btn-filter`).forEach(function(b) { b.classList.remove(`active`); });
+          btn.classList.add(`active`);
+        }
+      }
+      const redlinePool = RAW_CANDIDATES.filter(function(c) { return c.st === 0; });
+      const filtered = redlinePool.filter(function(c) {
+        if (type === `all`) return true;
+        if (type === `fit`) return c.fit < 60;
+        if (type === `res`) return c.res < 55;
+        if (type === `risk`) return c.risk === 1;
+        if (type === `eq`) return c.eq < 55;
+        if (type === `bg`) return c.bg === 0;
+        if (type === `mq`) return c.mq < 55;
+        return true;
+      });
+      const badge = document.getElementById(`redline-count-badge`);
+      if (badge) badge.textContent = `顯示：${filtered.length} 人`;
+
+      const tbody = document.getElementById(`redline-tbody`);
+      if (!tbody) return;
+      tbody.innerHTML = filtered.map(function(c) {
+        const chLabel = c.ch === 1 ? `警大/警專` : `一般生特考`;
+        const triggers = getRedlineTriggers(c).join(`、`);
+        return `<tr>
+          <td><strong>${c.id}</strong> ${c.name}</td>
+          <td>${chLabel}</td>
+          <td class="num">${c.w}</td>
+          <td class="num">${c.fit}</td>
+          <td class="num">${c.res}</td>
+          <td class="num">${c.eq} / ${c.mq}</td>
+          <td><span class="stamp-tag fail">${triggers}</span></td>
+        </tr>`;
+      }).join(``);
+    }
+
+    /* Section 03: Counterfactual Scatter & Table */
+    function initCfScatter() {
+      const canvas = document.getElementById(`cfScatterChart`);
+      if (!canvas) return;
+      if (cfScatterInst) cfScatterInst.destroy();
+
+      const tpPts = [], fpPts = [], fnPts = [], tnPts = [];
+      RAW_CANDIDATES.forEach(function(c) {
+        const inPure = pureWrittenTop96Set.has(c.id);
+        const pt = { x: c.w, y: c.sc, cand: c };
+        if (inPure && c.lb === 1) tpPts.push(pt);
+        else if (inPure && c.lb === 0) fpPts.push(pt);
+        else if (!inPure && c.lb === 1) fnPts.push(pt);
+        else tnPts.push(pt);
+      });
+
+      const cNavy = getToken(`--data-1`);
+      const cError = getToken(`--data-5`);
+      const cGreen = getToken(`--data-3`);
+      const cCtx = getToken(`--data-context`);
+      const cInk = getToken(`--on-surface`);
+      const cGrid = getToken(`--outline-variant`);
+      const cBrass = getToken(`--outline`);
+
+      const cutoffLinePlugin = {
+        id: `cutoffLinePlugin`,
+        afterDatasetsDraw: function(chart) {
+          const ctx = chart.ctx;
+          const xAxis = chart.scales.x;
+          const yAxis = chart.scales.y;
+          const xPos = xAxis.getPixelForValue(74);
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = cBrass;
+          ctx.moveTo(xPos, yAxis.top);
+          ctx.lineTo(xPos, yAxis.bottom);
+          ctx.stroke();
+          ctx.fillStyle = cInk;
+          ctx.font = `600 12px "Noto Sans TC", sans-serif`;
+          ctx.fillText(`純筆試錄取線 (74 分)`, xPos + 6, yAxis.top + 16);
+          ctx.restore();
+        }
+      };
+
+      cfScatterInst = new Chart(canvas, {
+        type: `scatter`,
+        data: {
+          datasets: [
+            {
+              label: `雙重錄取 (54人)`,
+              data: tpPts,
+              backgroundColor: cNavy,
+              pointRadius: 5
+            },
+            {
+              label: `純筆試誤錄取 False Positive (42人)`,
+              data: fpPts,
+              backgroundColor: cError,
+              pointStyle: `crossRot`,
+              pointRadius: 7,
+              borderColor: cError,
+              borderWidth: 2
+            },
+            {
+              label: `純筆試錯殺遺珠 False Negative (42人)`,
+              data: fnPts,
+              backgroundColor: cGreen,
+              pointStyle: `triangle`,
+              pointRadius: 7
+            },
+            {
+              label: `雙重淘汰 (12人)`,
+              data: tnPts,
+              backgroundColor: cCtx,
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: `top`, labels: { color: cInk, usePointStyle: true } },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const c = ctx.raw.cand;
+                  const ch = c.ch === 1 ? `警大/警專` : `一般生`;
+                  const r = c.lb === 1 ? (c.st === 2 ? `優先錄取` : `合格錄取`) : getRedlineTriggers(c).join(`、`) || `總分未達標`;
+                  return `${c.id} ${c.name} (${ch})｜筆試 ${c.w}、適任 ${c.sc}｜${r}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: `筆試成績 (0–100)`, color: cInk, font: { weight: `600` } },
+              min: 55,
+              max: 102,
+              grid: { color: cGrid },
+              ticks: { color: cInk }
+            },
+            y: {
+              title: { display: true, text: `綜合適任評分 (0–100)`, color: cInk, font: { weight: `600` } },
+              min: 58,
+              max: 86,
+              grid: { color: cGrid },
+              ticks: { color: cInk }
+            }
+          }
+        },
+        plugins: [cutoffLinePlugin]
+      });
+    }
+
+    function switchCfList(mode) {
+      const btnFp = document.getElementById(`btn-cf-fp`);
+      const btnFn = document.getElementById(`btn-cf-fn`);
+      if (btnFp && btnFn) {
+        btnFp.classList.toggle(`active`, mode === `fp`);
+        btnFn.classList.toggle(`active`, mode === `fn`);
+      }
+      const list = RAW_CANDIDATES.filter(function(c) {
+        const inPure = pureWrittenTop96Set.has(c.id);
+        return mode === `fp` ? (inPure && c.lb === 0) : (!inPure && c.lb === 1);
+      }).sort(function(a, b) {
+        return mode === `fp` ? (b.w - a.w) : (b.sc - a.sc);
+      });
+
+      const tbody = document.getElementById(`cf-tbody`);
+      if (!tbody) return;
+      tbody.innerHTML = list.map(function(c) {
+        const ch = c.ch === 1 ? `警大/警專` : `一般生`;
+        if (mode === `fp`) {
+          const triggers = getRedlineTriggers(c);
+          const note = triggers.length > 0 ? triggers.join(`、`) : `總分未達標 (${c.sc})`;
+          return `<tr>
+            <td><strong>${c.id}</strong> ${c.name}</td>
+            <td>${ch}</td>
+            <td class="num"><strong>${c.w}</strong></td>
+            <td class="num">${c.sc}</td>
+            <td><span class="stamp-tag fail">${note}</span></td>
+          </tr>`;
+        } else {
+          const badge = c.st === 2 ? `<span class="stamp-tag priority">優先錄取遺珠</span>` : `<span class="stamp-tag pass">合格適任遺珠</span>`;
+          return `<tr>
+            <td><strong>${c.id}</strong> ${c.name}</td>
+            <td>${ch}</td>
+            <td class="num">${c.w}</td>
+            <td class="num"><strong>${c.sc}</strong></td>
+            <td>${badge}</td>
+          </tr>`;
+        }
+      }).join(``);
+    }
+
+    /* Section 04: K-Means 4 Personas */
+    const CLUSTER_PROFILES = {
+      1: {
+        name: `群 1｜全能適任型`,
+        meta: `94 人・錄取率 90%`,
+        scores: [74.6, 108.9, 77.2, 83.2, 74.1, 81.9, 75.9]
+      },
+      0: {
+        name: `群 0｜高筆試偏弱型`,
+        meta: `37 人・筆試均分 81.4・錄取率 30%`,
+        scores: [81.4, 106.2, 66.1, 69.5, 59.8, 63.4, 67.8]
+      },
+      3: {
+        name: `群 3｜反社會/貪瀆型`,
+        meta: `11 人・錄取率 0%`,
+        scores: [79.5, 108.6, 74.7, 73.1, 64.9, 72.8, 70.5]
+      },
+      2: {
+        name: `群 2｜品德異常型`,
+        meta: `8 人・錄取率 0%`,
+        scores: [77.6, 105.6, 74.9, 76.8, 64.8, 71.1, 70.6]
+      }
+    };
+
+    function initClusterChart(selectedId) {
+      const canvas = document.getElementById(`clusterChart`);
+      if (!canvas) return;
+      if (clusterChartInst) clusterChartInst.destroy();
+
+      const cNavy = getToken(`--data-1`);
+      const cBrass = getToken(`--data-2`);
+      const cGreen = getToken(`--data-3`);
+      const cError = getToken(`--data-5`);
+      const cCtx = getToken(`--data-context`);
+      const cInk = getToken(`--on-surface`);
+      const cGrid = getToken(`--outline-variant`);
+
+      const order = [1, 0, 3, 2];
+      const colors = { 1: cGreen, 0: cBrass, 3: cError, 2: cNavy };
+      const datasets = order.map(function(cid) {
+        const p = CLUSTER_PROFILES[cid];
+        const isSel = cid === selectedId;
+        return {
+          label: p.name,
+          data: p.scores,
+          backgroundColor: isSel ? colors[cid] : cCtx,
+          borderRadius: 2
+        };
+      });
+
+      clusterChartInst = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [`筆試成績`, `智力 IQ`, `情緒商數 EQ`, `道德廉潔 MQ`, `抗壓與挫折容忍`, `體適能測驗`, `綜合適任評分`],
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: `top`, labels: { color: cInk } }
+          },
+          scales: {
+            y: {
+              min: 50,
+              max: 118,
+              grid: { color: cGrid },
+              ticks: { color: cInk }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: cInk, font: { weight: `600` } }
+            }
+          }
+        }
+      });
+    }
+
+    function selectCluster(cid) {
+      document.querySelectorAll(`.persona-card`).forEach(function(card) {
+        card.classList.toggle(`selected`, Number(card.dataset.cluster) === cid);
+      });
+      const p = CLUSTER_PROFILES[cid];
+      const titleEl = document.getElementById(`cluster-chart-title`);
+      const tagEl = document.getElementById(`cluster-detail-tag`);
+      if (titleEl && p) titleEl.textContent = `四大畫像多維能力常模對照（已選取：${p.name}）`;
+      if (tagEl && p) tagEl.textContent = p.meta;
+      initClusterChart(cid);
+    }
+
+    /* Section 05: Benchmark Chart & Live Simulator */
+    function initScenarioBenchChart() {
+      const canvas = document.getElementById(`scenarioBenchChart`);
+      if (!canvas) return;
+      if (scenarioBenchInst) scenarioBenchInst.destroy();
+
+      const cNavy = getToken(`--data-1`);
+      const cGreen = getToken(`--data-3`);
+      const cBrass = getToken(`--data-2`);
+      const cInk = getToken(`--on-surface`);
+      const cGrid = getToken(`--outline-variant`);
+
+      scenarioBenchInst = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [`現行基準`, `情境 A｜加嚴門檻`, `情境 B｜三明治補救`],
+          datasets: [
+            { label: `總錄取率 (%)`, data: [64.0, 54.0, 71.3], backgroundColor: cNavy, borderRadius: 2 },
+            { label: `一般生錄取率 (%)`, data: [25.0, 20.0, 43.3], backgroundColor: cGreen, borderRadius: 2 },
+            { label: `平均綜合適任評分`, data: [74.82, 75.47, 74.26], backgroundColor: cBrass, borderRadius: 2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: `top`, labels: { color: cInk } }
+          },
+          scales: {
+            y: { beginAtZero: true, max: 90, grid: { color: cGrid }, ticks: { color: cInk } },
+            x: { grid: { display: false }, ticks: { color: cInk, font: { weight: `600` } } }
+          }
+        }
+      });
+    }
+
+    function syncSliderToNum(key, val) {
+      const numEl = document.getElementById(`num-` + key);
+      if (numEl) numEl.value = val;
+      simState[key] = Number(val);
+      simState.preset = `custom`;
+      recomputeSimulation();
+    }
+
+    function syncNumToSlider(key, val) {
+      const rangeEl = document.getElementById(`range-` + key);
+      if (!rangeEl) return;
+      const min = Number(rangeEl.min);
+      const max = Number(rangeEl.max);
+      const clamped = Math.max(min, Math.min(max, Number(val) || min));
+      rangeEl.value = clamped;
+      simState[key] = clamped;
+      simState.preset = `custom`;
+      recomputeSimulation();
+    }
+
+    function applyStateToControls() {
+      [`fit`, `res`, `eq`, `mq`, `score`, `bfit`, `bres`, `beq`].forEach(function(k) {
+        const r = document.getElementById(`range-` + k);
+        const n = document.getElementById(`num-` + k);
+        if (r) r.value = simState[k];
+        if (n) n.value = simState[k];
+      });
+      const chkBg = document.getElementById(`chk-bg`);
+      const chkRisk = document.getElementById(`chk-risk`);
+      if (chkBg) chkBg.checked = Boolean(simState.bg);
+      if (chkRisk) chkRisk.checked = Boolean(simState.risk);
+    }
+
+    function applyPreset(name) {
+      if (name === `baseline`) {
+        simState = Object.assign({}, DEFAULT_STATE, { preset: `baseline` });
+      } else if (name === `scenarioA`) {
+        simState = {
+          fit: 65, res: 60, eq: 60, mq: 55, score: 65,
+          bg: true, risk: true, bfit: 0, bres: 0, beq: 0, preset: `scenarioA`
+        };
+      } else if (name === `scenarioB`) {
+        simState = {
+          fit: 60, res: 55, eq: 55, mq: 55, score: 65,
+          bg: true, risk: true, bfit: 10, bres: 8, beq: 5, preset: `scenarioB`
+        };
+      }
+      applyStateToControls();
+      recomputeSimulation();
+    }
+
+    function evaluateCandidate(c, s) {
+      const isGen = c.ch === 0;
+      const eFit = isGen ? Math.min(100, c.fit + s.bfit) : c.fit;
+      const eRes = isGen ? Math.min(100, c.res + s.bres) : c.res;
+      const eEq = isGen ? Math.min(100, c.eq + s.beq) : c.eq;
+      /* Proportional composite boost reflecting weighted contribution of training gains */
+      const scoreDelta = isGen ? (0.04 * s.bfit + 0.08 * s.bres + 0.04 * s.beq) : 0;
+      const eScore = Math.min(100, Number((c.sc + scoreDelta).toFixed(1)));
+
+      const fails = [];
+      if (s.bg && c.bg === 0) fails.push(`品德異常`);
+      if (s.risk && c.risk === 1) fails.push(`反社會高風險`);
+      if (eFit < s.fit) fails.push(`體能<${s.fit}`);
+      if (eRes < s.res) fails.push(`抗壓<${s.res}`);
+      if (eEq < s.eq) fails.push(`EQ<${s.eq}`);
+      if (c.mq < s.mq) fails.push(`MQ<${s.mq}`);
+      if (eScore < s.score) fails.push(`總分<${s.score}`);
+
+      const pass = fails.length === 0;
+      const inPure = pureWrittenTop96Set.has(c.id);
+      return {
+        cand: c,
+        eFit: eFit,
+        eRes: eRes,
+        eEq: eEq,
+        eScore: eScore,
+        pass: pass,
+        fails: fails,
+        inPure: inPure,
+        savedByBoost: pass && c.lb === 0 && isGen && (s.bfit > 0 || s.bres > 0 || s.beq > 0)
+      };
+    }
+
+    function recomputeSimulation() {
+      const chkBg = document.getElementById(`chk-bg`);
+      const chkRisk = document.getElementById(`chk-risk`);
+      if (chkBg) simState.bg = chkBg.checked;
+      if (chkRisk) simState.risk = chkRisk.checked;
+
+      lastSimResults = RAW_CANDIDATES.map(function(c) { return evaluateCandidate(c, simState); });
+
+      const admitted = lastSimResults.filter(function(r) { return r.pass; });
+      const acadAdmit = admitted.filter(function(r) { return r.cand.ch === 1; }).length;
+      const genAdmit = admitted.filter(function(r) { return r.cand.ch === 0; }).length;
+      const avgSc = admitted.length > 0
+        ? (admitted.reduce(function(acc, r) { return acc + r.eScore; }, 0) / admitted.length)
+        : 0;
+
+      const pureFpBlocked = lastSimResults.filter(function(r) { return r.inPure && !r.pass && r.cand.lb === 0; }).length;
+      const highRiskLeaked = admitted.filter(function(r) { return r.cand.bg === 0 || r.cand.risk === 1; }).length;
+
+      const elTotal = document.getElementById(`sim-total-admit`);
+      const elDelta = document.getElementById(`sim-total-delta`);
+      const elGen = document.getElementById(`sim-gen-rate`);
+      const elAcad = document.getElementById(`sim-acad-rate`);
+      const elAvg = document.getElementById(`sim-avg-score`);
+      const elBlocked = document.getElementById(`sim-risk-blocked`);
+      const elLeak = document.getElementById(`sim-leak-badge`);
+
+      const totalPct = ((admitted.length / 150) * 100).toFixed(1);
+      const diff = admitted.length - 96;
+      if (elTotal) elTotal.textContent = `${admitted.length} 人 (${totalPct}%)`;
+      if (elDelta) elDelta.textContent = `較現行基準 ${diff >= 0 ? `+` + diff : diff} 人`;
+      if (elGen) elGen.textContent = `${((genAdmit / 60) * 100).toFixed(1)}% (${genAdmit}/60)`;
+      if (elAcad) elAcad.textContent = `警大/警專：${((acadAdmit / 90) * 100).toFixed(1)}% (${acadAdmit}/90)`;
+      if (elAvg) elAvg.textContent = `${avgSc.toFixed(2)} 分`;
+      if (elBlocked) elBlocked.textContent = `已攔截純筆試誤錄取：${pureFpBlocked} 人`;
+      if (elLeak) {
+        elLeak.textContent = `高風險／品德異常誤納：${highRiskLeaked} 人`;
+        elLeak.className = highRiskLeaked > 0 ? `stamp-tag fail` : `stamp-tag pass`;
+      }
+
+      updateSimChannelChart(acadAdmit, genAdmit);
+      renderRosterTable();
+      persistState();
+    }
+
+    function updateSimChannelChart(acadAdmit, genAdmit) {
+      const canvas = document.getElementById(`simChannelChart`);
+      if (!canvas) return;
+      if (simChannelInst) simChannelInst.destroy();
+
+      const cGreen = getToken(`--data-3`);
+      const cCtx = getToken(`--data-context`);
+      const cInk = getToken(`--on-surface`);
+      const cGrid = getToken(`--outline-variant`);
+
+      simChannelInst = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [`警大／警專養成 (90人)`, `一般生警察特考 (60人)`],
+          datasets: [
+            { label: `本次錄取`, data: [acadAdmit, genAdmit], backgroundColor: cGreen, borderRadius: 2 },
+            { label: `本次淘汰`, data: [90 - acadAdmit, 60 - genAdmit], backgroundColor: cCtx, borderRadius: 2 }
+          ]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: `top`, labels: { color: cInk } } },
+          scales: {
+            x: { stacked: true, max: 95, grid: { color: cGrid }, ticks: { color: cInk } },
+            y: { stacked: true, grid: { display: false }, ticks: { color: cInk, font: { weight: `600` } } }
+          }
+        }
+      });
+    }
+
+    function renderRosterTable() {
+      const filterEl = document.getElementById(`roster-filter`);
+      const searchEl = document.getElementById(`roster-search`);
+      const tbody = document.getElementById(`roster-tbody`);
+      const countEl = document.getElementById(`roster-count-label`);
+      if (!tbody) return;
+
+      const mode = filterEl ? filterEl.value : `all`;
+      const q = searchEl ? searchEl.value.trim().toUpperCase() : ``;
+
+      const rows = lastSimResults.filter(function(r) {
+        if (q && !(r.cand.id.includes(q) || r.cand.name.includes(q))) return false;
+        if (mode === `admit`) return r.pass;
+        if (mode === `reject`) return !r.pass;
+        if (mode === `fp_prevented`) return r.inPure && !r.pass && r.cand.lb === 0;
+        if (mode === `saved_by_boost`) return r.savedByBoost;
+        if (mode === `fn_gems`) return !r.inPure && r.pass && r.cand.lb === 1;
+        return true;
+      });
+
+      if (countEl) countEl.textContent = `顯示 ${rows.length} 筆`;
+
+      tbody.innerHTML = rows.map(function(r) {
+        const c = r.cand;
+        const ch = c.ch === 1 ? `警大/警專` : `一般生`;
+        let badge = ``;
+        if (r.pass) {
+          badge = r.savedByBoost
+            ? `<span class="stamp-tag priority">三明治補救錄取</span>`
+            : `<span class="stamp-tag pass">合格錄取</span>`;
+        } else {
+          badge = `<span class="stamp-tag fail">淘汰：${r.fails.join(`、`)}</span>`;
+        }
+        return `<tr class="${r.savedByBoost ? `row-highlight` : (!r.pass && r.inPure ? `row-danger` : ``)}">
+          <td><strong>${c.id}</strong> ${c.name}</td>
+          <td>${ch}</td>
+          <td class="num">${c.w}</td>
+          <td class="num">${r.eFit}</td>
+          <td class="num">${r.eRes}</td>
+          <td class="num">${r.eEq} / ${c.mq}</td>
+          <td class="num"><strong>${r.eScore.toFixed(1)}</strong></td>
+          <td>${badge}</td>
+        </tr>`;
+      }).join(``);
+    }
+
+    /* Persistence via notebookAppApi */
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({ simState: simState });
+        const statusEl = document.getElementById(`sim-persist-status`);
+        if (statusEl) statusEl.textContent = `模擬參數已保存（體適能≥${simState.fit}、抗壓≥${simState.res}、EQ≥${simState.eq}、三明治補救 +${simState.bfit}/+${simState.bres}/+${simState.beq}）`;
+      } catch (err) {
+        /* ignore transient save issues */
+      }
+    }
+
+    function exportSimulationCsv() {
+      const headers = [`應考編號`, `模擬姓名`, `報考管道`, `筆試成績`, `模擬後體適能`, `模擬後抗壓性`, `模擬後EQ`, `道德廉潔MQ`, `模擬後綜合適任分`, `本次判定`, `淘汰原因`];
+      const lines = [headers.join(`,`)];
+      lastSimResults.forEach(function(r) {
+        const c = r.cand;
+        const ch = c.ch === 1 ? `警大/警專養成` : `一般生警察特考`;
+        const verdict = r.pass ? `錄取` : `淘汰`;
+        const reason = r.fails.join(`; `);
+        lines.push([c.id, c.name, ch, c.w, r.eFit, r.eRes, r.eEq, c.mq, r.eScore.toFixed(1), verdict, `"${reason}"`].join(`,`));
+      });
+      const csvContent = `\uFEFF` + lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `police_selection_simulation_results.csv`
+        });
+      }
+    }
+
+    /* Scroll reveal observer */
+    function initRevealObserver() {
+      const items = document.querySelectorAll(`.reveal-item`);
+      if (!(`IntersectionObserver` in window)) {
+        items.forEach(function(el) { el.classList.add(`is-visible`); });
+        return;
+      }
+      const obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      items.forEach(function(el) { obs.observe(el); });
+    }
+
+    /* Initialization */
+    async function initApp() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      initMlChart(`features`);
+      initRedlineChart();
+      filterRedline(`all`, null);
+      initCfScatter();
+      switchCfList(`fp`);
+      initClusterChart(1);
+      initScenarioBenchChart();
+      initRevealObserver();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.simState) {
+            simState = Object.assign({}, DEFAULT_STATE, saved.simState);
+          }
+        } catch (err) {
+          /* fallback to default state */
+        }
+      }
+      applyStateToControls();
+      recomputeSimulation();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
